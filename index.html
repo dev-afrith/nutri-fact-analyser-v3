@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nutrition Fact Analyzer — Personalized Food &amp; Macro Intelligence</title>
+    <meta name="description" content="AI-Powered Personalized Food Recommendation System with meal &amp; label scanning, USDA FoodData Central lookup, allergy guardrails, and dietary intake gap analysis." />
+    <meta property="og:title" content="Nutrition Fact Analyzer — Personalized Food &amp; Macro Intelligence" />
+    <meta property="og:description" content="AI-Powered Personalized Food Recommendation System with meal &amp; label scanning, USDA FoodData Central lookup, allergy guardrails, and dietary intake gap analysis." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('nfa_theme_v2');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#FAF9F7] dark:bg-[#0C0B0E] text-[#18181B] dark:text-zinc-100 antialiased selection:bg-amber-400/20 selection:text-amber-950 dark:selection:text-amber-100 overflow-x-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

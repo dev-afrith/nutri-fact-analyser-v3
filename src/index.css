@@ -1,0 +1,294 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Muted Light Dim Mixed Pale Orange Palette */
+  --color-primary-orange: #FDBA74;
+  --color-creamy-orange: #FED7AA;
+  --color-coral-accent: #FCA5A5;
+  --color-amber-glow: #FDE047;
+  --color-obsidian: #09090C;
+  --color-charcoal-surface: #141216;
+  --color-nutrition-green: #10B981;
+  --color-nutrition-amber: #F59E0B;
+}
+
+:root {
+  --page-bg: #FAF9F7;
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --border-color: rgba(253, 186, 116, 0.16);
+  --accent-primary: #FDBA74;
+  --accent-secondary: #FB923C;
+  --accent-amber: #FED7AA;
+  --accent-coral: #FCA5A5;
+}
+
+.dark {
+  --page-bg: #0C0B0E;
+  --card-bg: rgba(20, 18, 22, 0.75);
+  --border-color: rgba(255, 255, 255, 0.07);
+  --accent-primary: #FDBA74;
+  --accent-secondary: #FED7AA;
+  --accent-amber: #FEF08A;
+  --accent-coral: #FCA5A5;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: light;
+    background-color: var(--page-bg);
+    color: #18181B;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #0C0B0E;
+    color: #F4F4F5;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #FDBA74;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   APPLE iOS FROSTED GLASS & SQUIRCLE SURFACES (LIGHT DIM PALE ORANGE)
+   ========================================================================== */
+.ios-glass,
+.saas-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 1.5rem; /* iOS rounded-3xl squircle */
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.02),
+    0 10px 28px -12px rgba(253, 186, 116, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease;
+}
+
+.ios-glass:hover,
+.saas-card:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(253, 186, 116, 0.35);
+  box-shadow:
+    0 10px 28px -10px rgba(253, 186, 116, 0.14),
+    0 0 0 1px rgba(253, 186, 116, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.dark .ios-glass,
+.dark .saas-card {
+  background: rgba(20, 18, 22, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow:
+    0 12px 34px -16px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(253, 186, 116, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.dark .ios-glass:hover,
+.dark .saas-card:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(253, 186, 116, 0.28);
+  box-shadow:
+    0 16px 38px -16px rgba(0, 0, 0, 0.85),
+    0 0 18px -6px rgba(253, 186, 116, 0.16),
+    inset 0 1px 0 rgba(254, 215, 170, 0.12);
+}
+
+.saas-card-static:hover {
+  transform: none !important;
+}
+
+/* ==========================================================================
+   MUTED PALE ORANGE & DIM CORAL iOS CTAS
+   ========================================================================== */
+.btn-orange-primary,
+.btn-huly-primary {
+  background: linear-gradient(135deg, #FDBA74 0%, #FB923C 55%, #F59E0B 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 1rem;
+  box-shadow:
+    0 3px 14px -3px rgba(251, 146, 60, 0.28),
+    0 0 10px -2px rgba(253, 186, 116, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.btn-orange-primary:hover:not(:disabled),
+.btn-huly-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-1px) scale(1.01);
+  box-shadow:
+    0 6px 20px -3px rgba(251, 146, 60, 0.36),
+    0 0 14px -2px rgba(253, 186, 116, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.btn-orange-primary:active:not(:disabled),
+.btn-huly-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  filter: brightness(0.98);
+}
+
+/* Soft White / Light Cream iOS Card Button */
+.btn-huly-white {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFF9F3 60%, #FEF1E4 100%);
+  color: #18181B;
+  border: 1px solid rgba(253, 186, 116, 0.22);
+  border-radius: 1rem;
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.02),
+    0 6px 18px -6px rgba(253, 186, 116, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.btn-huly-white:hover:not(:disabled) {
+  filter: brightness(1.02);
+  transform: translateY(-1px) scale(1.01);
+  box-shadow:
+    0 8px 22px -6px rgba(253, 186, 116, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.btn-huly-white:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+/* iOS Translucent Blur Glass Button */
+.btn-huly-glass {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  color: #18181B;
+  border-radius: 0.875rem;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.btn-huly-glass:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(253, 186, 116, 0.26);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px -4px rgba(253, 186, 116, 0.12);
+}
+
+.btn-huly-glass:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.dark .btn-huly-glass {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  color: #F4F4F5;
+}
+
+.dark .btn-huly-glass:hover:not(:disabled) {
+  background: rgba(253, 186, 116, 0.08);
+  border-color: rgba(253, 186, 116, 0.28);
+  box-shadow: 0 0 14px -4px rgba(253, 186, 116, 0.2);
+}
+
+/* ==========================================================================
+   AMBIENT BACKGROUND LIGHTING (LIGHT DIM PALE ORANGE)
+   ========================================================================== */
+@keyframes warm-orb-float-1 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(20px, -15px, 0) scale(1.04);
+  }
+  66% {
+    transform: translate3d(-14px, 12px, 0) scale(0.97);
+  }
+}
+
+@keyframes warm-orb-float-2 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(-22px, 14px, 0) scale(1.05);
+  }
+  75% {
+    transform: translate3d(16px, -18px, 0) scale(0.96);
+  }
+}
+
+.huly-orb-1 {
+  animation: warm-orb-float-1 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.huly-orb-2 {
+  animation: warm-orb-float-2 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   SCANNER VISUAL PULSE & CORNERS
+   ========================================================================== */
+@keyframes scan-beam-sweep {
+  0% {
+    top: 0%;
+    opacity: 0.25;
+  }
+  50% {
+    top: 96%;
+    opacity: 0.8;
+  }
+  100% {
+    top: 0%;
+    opacity: 0.25;
+  }
+}
+
+.ai-scan-beam {
+  animation: scan-beam-sweep 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: top, opacity;
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

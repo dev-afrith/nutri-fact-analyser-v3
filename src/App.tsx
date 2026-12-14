@@ -1,0 +1,455 @@
+import { useMemo, useState } from 'react';
+import { CURATED_FOODS } from './data/curatedFoods';
+import { AppShell } from './components/AppShell';
+import { useToast } from './components/ui/ToastProvider';
+import { WeeklyReportModal } from './components/ui/WeeklyReportModal';
+import {
+  analyzeNutrientGaps,
+  calculateNutritionTargets,
+  evaluateFoodAllergens,
+  generatePersonalizedRecommendations,
+  round1,
+  summarizeDailyEntries,
+} from './services/nutritionEngine';
+import {
+  appendFoodLog,
+  buildLoggedEntry,
+  deleteFoodLog,
+  getActiveAccount,
+  getCachedUsdaFoods,
+  getChatHistory,
+  getFoodLogs,
+  getPastIsoDates,
+  getTodayIsoDate,
+  getUserProfile,
+  getWaterLogs,
+  loadDemoProfileAccount,
+  saveChatHistory,
+  saveUserProfile,
+  setSessionUserId,
+  updateWaterForDate,
+} from './services/storageService';
+import {
+  AppView,
+  ChatMessage,
+  DailyTotals,
+  FoodItem,
+  LoggedFoodEntry,
+  MealType,
+  UserAccount,
+  UserProfile,
+} from './types/nutrition';
+import { AllergyView } from './views/AllergyView';
+import { AuthViews } from './views/AuthViews';
+import { CalculatorView } from './views/CalculatorView';
+import { ChatbotView } from './views/ChatbotView';
+import { DashboardView } from './views/DashboardView';
+import { DeficiencyView } from './views/DeficiencyView';
+import { HistoryView } from './views/HistoryView';
+import { LandingView } from './views/LandingView';
+import { ProfileSetupWizard } from './views/ProfileSetupWizard';
+import { RecommendationsView } from './views/RecommendationsView';
+import { ScannerView } from './views/ScannerView';
+import { SettingsView } from './views/SettingsView';
+import { SmartReplacementView } from './views/SmartReplacementView';
+
+export default function App() {
+  const { toast } = useToast();
+  const initialAccount = getActiveAccount();
+  const initialProfile = initialAccount ? getUserProfile(initialAccount.id) : null;
+
+  const [account, setAccount] = useState<UserAccount | null>(initialAccount);
+  const [profile, setProfile] = useState<UserProfile | null>(initialProfile);
+  const [activeView, setActiveView] = useState<AppView>(() => {
+    if (!initialAccount) return 'landing';
+    if (!initialProfile) return 'profile-setup';
+    return 'dashboard';
+  });
+
+  const [logs, setLogs] = useState<LoggedFoodEntry[]>(() =>
+    initialAccount ? getFoodLogs(initialAccount.id) : []
+  );
+  const [waterLogs, setWaterLogs] = useState<Record<string, number>>(() =>
+    initialAccount ? getWaterLogs(initialAccount.id) : {}
+  );
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() =>
+    initialAccount ? getChatHistory(initialAccount.id) : []
+  );
+  const [replacementTarget, setReplacementTarget] = useState<{
+    food: FoodItem;
+    grams: number;
+  } | null>(null);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+
+  const todayDate = getTodayIsoDate();
+
+  const foodPool = useMemo(() => {
+    const cached = getCachedUsdaFoods();
+    const map = new Map<string, FoodItem>();
+    for (const f of [...CURATED_FOODS, ...cached]) {
+      if (!map.has(f.id)) map.set(f.id, f);
+    }
+    return Array.from(map.values());
+  }, [logs.length]);
+
+  const targets = useMemo(
+    () => (profile ? calculateNutritionTargets(profile) : null),
+    [profile]
+  );
+
+  const todayEntries = useMemo(
+    () => logs.filter((l) => l.date === todayDate),
+    [logs, todayDate]
+  );
+
+  const todayTotals = useMemo(
+    () => summarizeDailyEntries(todayEntries, waterLogs[todayDate] || 0),
+    [todayEntries, waterLogs, todayDate]
+  );
+
+  const weeklyAverageTotals: DailyTotals = useMemo(() => {
+    const last7 = getPastIsoDates(7);
+    const activeDays = last7.filter((d) => logs.some((l) => l.date === d));
+    const divisor = Math.max(1, activeDays.length);
+    const relevantLogs = logs.filter((l) => last7.includes(l.date));
+    const sum = summarizeDailyEntries(relevantLogs, 0);
+    const avgWater =
+      last7.reduce((acc, d) => acc + (waterLogs[d] || 0), 0) / divisor;
+
+    return {
+      calories: Math.round(sum.calories / divisor),
+      proteinG: round1(sum.proteinG / divisor),
+      carbsG: round1(sum.carbsG / divisor),
+      fatG: round1(sum.fatG / divisor),
+      fiberG: round1(sum.fiberG / divisor),
+      ironMg: round1(sum.ironMg / divisor),
+      calciumMg: round1(sum.calciumMg / divisor),
+      vitaminB12Mcg: round1(sum.vitaminB12Mcg / divisor),
+      vitaminDMcg: round1(sum.vitaminDMcg / divisor),
+      potassiumMg: round1(sum.potassiumMg / divisor),
+      vitaminCMg: round1(sum.vitaminCMg / divisor),
+      waterMl: Math.round(avgWater),
+      entryCount: relevantLogs.length,
+    };
+  }, [logs, waterLogs]);
+
+  const dailyGaps = useMemo(
+    () =>
+      profile && targets
+        ? analyzeNutrientGaps(todayTotals, targets, profile, foodPool)
+        : [],
+    [todayTotals, targets, profile, foodPool]
+  );
+
+  const weeklyAvgGaps = useMemo(
+    () =>
+      profile && targets
+        ? analyzeNutrientGaps(weeklyAverageTotals, targets, profile, foodPool)
+        : [],
+    [weeklyAverageTotals, targets, profile, foodPool]
+  );
+
+  const recommendations = useMemo(
+    () =>
+      profile && targets
+        ? generatePersonalizedRecommendations(profile, targets, todayTotals, foodPool)
+        : [],
+    [profile, targets, todayTotals, foodPool]
+  );
+
+  const syncUserSessionData = (acc: UserAccount) => {
+    setAccount(acc);
+    const loadedProfile = getUserProfile(acc.id);
+    setProfile(loadedProfile);
+    setLogs(getFoodLogs(acc.id));
+    setWaterLogs(getWaterLogs(acc.id));
+    setChatMessages(getChatHistory(acc.id));
+  };
+
+  const handleAuthSuccess = (needsProfileSetup: boolean) => {
+    const acc = getActiveAccount();
+    if (!acc) return;
+    syncUserSessionData(acc);
+    setActiveView(needsProfileSetup || !getUserProfile(acc.id) ? 'profile-setup' : 'dashboard');
+    toast({
+      title: needsProfileSetup ? 'Account created' : 'Signed in successfully',
+      description: needsProfileSetup
+        ? 'Complete your 4-step profile to calibrate daily nutrition targets.'
+        : 'Welcome back to your nutrition workspace.',
+      variant: 'success',
+    });
+  };
+
+  const handleLoadDemo = () => {
+    const demo = loadDemoProfileAccount();
+    setAccount(demo.account);
+    setProfile(demo.profile);
+    setLogs(demo.logs);
+    setWaterLogs(demo.waterLogs);
+    setChatMessages(demo.chatHistory);
+    setActiveView('dashboard');
+    toast({
+      title: 'Demo profile loaded',
+      description: 'Exploring Aarav Sharma (Vegetarian · Muscle Gain) with 7 days of history.',
+      variant: 'success',
+    });
+  };
+
+  const handleCompleteProfile = (newProfile: UserProfile) => {
+    if (!account) return;
+    saveUserProfile(account.id, newProfile);
+    setProfile(newProfile);
+    setActiveView('dashboard');
+    toast({
+      title: 'Nutrition profile saved',
+      description: 'Your BMR, TDEE, and 8-nutrient RDA targets are now active.',
+      variant: 'success',
+    });
+  };
+
+  const handleUpdateAllergies = (allergies: string[]) => {
+    if (!account || !profile) return;
+    const updated: UserProfile = { ...profile, allergies };
+    saveUserProfile(account.id, updated);
+    setProfile(updated);
+  };
+
+  const handleSaveProfile = (updated: UserProfile) => {
+    if (!account) return;
+    saveUserProfile(account.id, updated);
+    setProfile(updated);
+  };
+
+  const handleLogFood = (
+    food: FoodItem,
+    grams: number,
+    servingLabel: string,
+    mealType: MealType,
+    allergenStatus: 'safe' | 'warning' | 'unverified'
+  ) => {
+    if (!account) return;
+    const entry = buildLoggedEntry(food, grams, servingLabel, mealType, todayDate, allergenStatus);
+    const updated = appendFoodLog(account.id, entry);
+    setLogs(updated);
+  };
+
+  const handleQuickLogFromPalette = (food: FoodItem) => {
+    if (!profile) return;
+    const serving = food.servings[0] || { label: '100g', grams: 100 };
+    const evalRes = evaluateFoodAllergens(food, profile.allergies);
+    handleLogFood(food, serving.grams, serving.label, 'Snack', evalRes.status);
+  };
+
+  const handleDeleteEntry = (entryId: string) => {
+    if (!account) return;
+    setLogs(deleteFoodLog(account.id, entryId));
+  };
+
+  const handleDuplicateToToday = (entry: LoggedFoodEntry) => {
+    if (!account) return;
+    const copy: LoggedFoodEntry = {
+      ...entry,
+      id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      date: todayDate,
+      loggedAt: new Date().toISOString(),
+    };
+    setLogs(appendFoodLog(account.id, copy));
+  };
+
+  const handleAdjustWater = (deltaMl: number) => {
+    if (!account) return;
+    setWaterLogs(updateWaterForDate(account.id, todayDate, deltaMl));
+  };
+
+  const handleUpdateChat = (next: ChatMessage[]) => {
+    if (!account) return;
+    setChatMessages(next);
+    saveChatHistory(account.id, next);
+  };
+
+  const handleInspectReplacement = (food: FoodItem, grams: number) => {
+    setReplacementTarget({ food, grams });
+    setActiveView('replacements');
+  };
+
+  const handleSignOut = () => {
+    setSessionUserId(null);
+    setAccount(null);
+    setProfile(null);
+    setLogs([]);
+    setWaterLogs({});
+    setChatMessages([]);
+    setActiveView('landing');
+    toast({ title: 'Signed out', variant: 'info' });
+  };
+
+  // Unauthenticated & Onboarding Views (Views 1–4)
+  if (activeView === 'landing') {
+    return <LandingView onNavigate={setActiveView} onLoadDemo={handleLoadDemo} />;
+  }
+
+  if (activeView === 'login' || activeView === 'register') {
+    return (
+      <AuthViews
+        mode={activeView}
+        onNavigate={setActiveView}
+        onAuthSuccess={handleAuthSuccess}
+        onLoadDemo={handleLoadDemo}
+      />
+    );
+  }
+
+  if (!account) {
+    return <LandingView onNavigate={setActiveView} onLoadDemo={handleLoadDemo} />;
+  }
+
+  if (activeView === 'profile-setup' || !profile || !targets) {
+    return (
+      <ProfileSetupWizard
+        initialProfile={profile}
+        onComplete={handleCompleteProfile}
+        onLoadDemo={handleLoadDemo}
+      />
+    );
+  }
+
+  const remainingCalories = Math.max(0, targets.calories - todayTotals.calories);
+
+  // Authenticated Workspace Views (Views 5–14)
+  return (
+    <AppShell
+      activeView={activeView}
+      onNavigate={setActiveView}
+      profile={profile}
+      consumedCalories={todayTotals.calories}
+      targetCalories={targets.calories}
+      remainingCalories={remainingCalories}
+      foodPool={foodPool}
+      onQuickLogFood={handleQuickLogFromPalette}
+      onOpenWeeklyReport={() => setReportModalOpen(true)}
+      onSignOut={handleSignOut}
+    >
+      {activeView === 'dashboard' && (
+        <DashboardView
+          profile={profile}
+          targets={targets}
+          todayDate={todayDate}
+          todayEntries={todayEntries}
+          allLogs={logs}
+          todayTotals={todayTotals}
+          nutrientGaps={dailyGaps}
+          recommendations={recommendations}
+          onAdjustWater={handleAdjustWater}
+          onDeleteEntry={handleDeleteEntry}
+          onLogFood={handleLogFood}
+          onNavigate={setActiveView}
+          onOpenWeeklyReport={() => setReportModalOpen(true)}
+        />
+      )}
+
+      {activeView === 'scanner' && (
+        <ScannerView
+          profile={profile}
+          targets={targets}
+          todayTotals={todayTotals}
+          foodPool={foodPool}
+          onLogFood={handleLogFood}
+          onInspectReplacement={handleInspectReplacement}
+        />
+      )}
+
+      {activeView === 'calculator' && (
+        <CalculatorView
+          profile={profile}
+          targets={targets}
+          todayTotals={todayTotals}
+          foodPool={foodPool}
+          onLogFood={handleLogFood}
+          onInspectReplacement={handleInspectReplacement}
+          onNavigate={setActiveView}
+        />
+      )}
+
+      {activeView === 'recommendations' && (
+        <RecommendationsView
+          profile={profile}
+          targets={targets}
+          todayTotals={todayTotals}
+          recommendations={recommendations}
+          onLogFood={handleLogFood}
+        />
+      )}
+
+      {activeView === 'allergies' && (
+        <AllergyView profile={profile} onUpdateAllergies={handleUpdateAllergies} />
+      )}
+
+      {activeView === 'deficiencies' && (
+        <DeficiencyView
+          profile={profile}
+          dailyGaps={dailyGaps}
+          weeklyAvgGaps={weeklyAvgGaps}
+          onLogFood={handleLogFood}
+          onOpenWeeklyReport={() => setReportModalOpen(true)}
+        />
+      )}
+
+      {activeView === 'replacements' && (
+        <SmartReplacementView
+          profile={profile}
+          targets={targets}
+          todayTotals={todayTotals}
+          foodPool={foodPool}
+          initialFood={replacementTarget}
+          onLogFood={handleLogFood}
+        />
+      )}
+
+      {activeView === 'chatbot' && (
+        <ChatbotView
+          profile={profile}
+          targets={targets}
+          todayTotals={todayTotals}
+          nutrientGaps={dailyGaps}
+          messages={chatMessages}
+          onUpdateMessages={handleUpdateChat}
+        />
+      )}
+
+      {activeView === 'history' && (
+        <HistoryView
+          todayDate={todayDate}
+          allLogs={logs}
+          waterLogs={waterLogs}
+          targets={targets}
+          onDeleteEntry={handleDeleteEntry}
+          onDuplicateToToday={handleDuplicateToToday}
+          onOpenWeeklyReport={() => setReportModalOpen(true)}
+        />
+      )}
+
+      {activeView === 'settings' && (
+        <SettingsView
+          email={account.email}
+          profile={profile}
+          allLogs={logs}
+          onSaveProfile={handleSaveProfile}
+          onLoadDemo={handleLoadDemo}
+          onOpenWeeklyReport={() => setReportModalOpen(true)}
+          onSignOut={handleSignOut}
+        />
+      )}
+
+      <WeeklyReportModal
+        open={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        email={account.email}
+        profile={profile}
+        targets={targets}
+        allLogs={logs}
+        waterLogs={waterLogs}
+        foodPool={foodPool}
+      />
+    </AppShell>
+  );
+}

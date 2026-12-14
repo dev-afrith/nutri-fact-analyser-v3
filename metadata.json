@@ -1,0 +1,10 @@
+{
+  "name": "Nutrition Fact Analyzer",
+  "description": "AI-Powered Personalized Food Recommendation System with meal photo and nutrition label scanning, USDA FoodData Central lookup, allergy guardrails, dietary intake gap analysis, smart swaps, and context-aware nutrition coaching.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
