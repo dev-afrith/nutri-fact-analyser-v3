@@ -56,6 +56,13 @@ function canUseRedirectFallback(): boolean {
   }
 }
 
+function unauthorizedDomainMessage(): string {
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+  return host
+    ? `This domain (${host}) is not authorized for Google Sign-In in Firebase Authentication. Add it in Firebase Console → Authentication → Settings → Authorized domains.`
+    : 'This domain is not authorized for Google Sign-In in Firebase Authentication.';
+}
+
 export async function consumeGoogleRedirectResult(): Promise<User | null> {
   try {
     const result = await getRedirectResult(auth);
@@ -63,7 +70,7 @@ export async function consumeGoogleRedirectResult(): Promise<User | null> {
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code || '';
     if (code === 'auth/unauthorized-domain') {
-      throw new Error('This domain is not authorized for Google Sign-In in Firebase Authentication.');
+      throw new Error(unauthorizedDomainMessage());
     }
     if (code === 'auth/web-storage-unsupported') {
       throw new Error('Browser storage is disabled. Please enable cookies/storage or open in Chrome/Safari.');
@@ -94,7 +101,7 @@ export async function signInWithGooglePopup(): Promise<User | null> {
       );
     }
     if (code === 'auth/unauthorized-domain') {
-      throw new Error('This domain is not authorized for Google Sign-In in Firebase Authentication.');
+      throw new Error(unauthorizedDomainMessage());
     }
     if (code === 'auth/web-storage-unsupported') {
       throw new Error('Third-party cookies or storage are blocked in private browsing. Enable cookies/storage and retry.');

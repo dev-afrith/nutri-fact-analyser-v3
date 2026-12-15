@@ -4,10 +4,12 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   Camera,
+  ChefHat,
   FileText,
   Image as ImageIcon,
   Plus,
   RefreshCw,
+  Scale,
   ShieldAlert,
   Sparkles,
   Upload,
@@ -17,6 +19,8 @@ import {
 import { HulyDotsLoader } from '../components/motion/AnimatedPrimitives';
 import { RollingNumber } from '../components/motion/RollingNumber';
 import { LiveTypewriterSkeleton } from '../components/scanner/LiveTypewriterSkeleton';
+import { ProductComparisonScanner } from '../components/scanner/ProductComparisonScanner';
+import { RestaurantMenuScanner } from '../components/scanner/RestaurantMenuScanner';
 import { useToast } from '../components/ui/ToastProvider';
 import { scanFoodImage } from '../services/geminiService';
 import { compressImageForScan } from '../utils/imageCompressor';
@@ -71,7 +75,7 @@ export function ScannerView({
   onInspectReplacement,
 }: ScannerViewProps) {
   const { toast } = useToast();
-  const [scanMode, setScanMode] = useState<'meal' | 'label'>('meal');
+  const [scanMode, setScanMode] = useState<'meal' | 'label' | 'menu' | 'compare'>('meal');
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageMime, setImageMime] = useState<string>('image/jpeg');
   const [dragActive, setDragActive] = useState(false);
@@ -220,7 +224,7 @@ export function ScannerView({
       const result = await scanFoodImage({
         imageBase64: readyPayload,
         mimeType: readyMime,
-        mode: scanMode,
+        mode: scanMode === 'label' ? 'label' : 'meal',
         userAllergies: profile.allergies,
       });
       setScanResult(result);
@@ -361,15 +365,27 @@ export function ScannerView({
           </p>
         </div>
 
-        <div className="inline-flex p-1 bg-white/80 dark:bg-white/[0.04] backdrop-blur-md border border-zinc-200/80 dark:border-white/[0.08] rounded-xl self-start">
-          {(['meal', 'label'] as const).map((mode) => {
-            const active = scanMode === mode;
+        <div className="inline-flex flex-wrap gap-1 p-1 bg-white/80 dark:bg-white/[0.04] backdrop-blur-md border border-zinc-200/80 dark:border-white/[0.08] rounded-xl self-start max-w-full">
+          {(
+            [
+              { key: 'meal', label: 'Meal Photo', Icon: ImageIcon },
+              { key: 'label', label: 'Nutrition Label', Icon: FileText },
+              { key: 'menu', label: 'Restaurant Menu', Icon: ChefHat },
+              { key: 'compare', label: 'Compare Products', Icon: Scale },
+            ] as const
+          ).map(({ key, label, Icon }) => {
+            const active = scanMode === key;
             return (
               <button
-                key={mode}
+                key={key}
                 type="button"
-                onClick={() => setScanMode(mode)}
-                className={`relative px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
+                onClick={() => {
+                  if (key === 'menu' || key === 'compare') {
+                    stopWebcam();
+                  }
+                  setScanMode(key);
+                }}
+                className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
                   active
                     ? 'text-[#14200D]'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -383,12 +399,8 @@ export function ScannerView({
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">
-                  {mode === 'meal' ? (
-                    <ImageIcon className="w-3.5 h-3.5" />
-                  ) : (
-                    <FileText className="w-3.5 h-3.5" />
-                  )}
-                  <span>{mode === 'meal' ? 'Meal Photo' : 'Nutrition Label'}</span>
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{label}</span>
                 </span>
               </button>
             );
@@ -396,6 +408,27 @@ export function ScannerView({
         </div>
       </div>
 
+      {scanMode === 'menu' && (
+        <RestaurantMenuScanner
+          profile={profile}
+          targets={targets}
+          todayTotals={todayTotals}
+          foodPool={foodPool}
+          onLogFood={onLogFood}
+        />
+      )}
+
+      {scanMode === 'compare' && (
+        <ProductComparisonScanner
+          profile={profile}
+          targets={targets}
+          todayTotals={todayTotals}
+          onLogFood={onLogFood}
+        />
+      )}
+
+      {(scanMode === 'meal' || scanMode === 'label') && (
+        <>
       {/* Main Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Futuristic Capture Studio */}
@@ -979,6 +1012,8 @@ export function ScannerView({
           </AnimatePresence>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

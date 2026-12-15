@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test api/_lib/geminiKeyPool.test.ts src/services/geminiService.test.ts src/services/nutritionEngine.test.ts src/components/chat/FormattedMessage.test.ts src/utils/imageCompressor.test.ts src/utils/logUtils.test.ts"
+    "test": "tsx --test api/_lib/geminiKeyPool.test.ts src/services/geminiService.test.ts src/services/nutritionEngine.test.ts src/services/scannerIntelligence.test.ts src/components/chat/FormattedMessage.test.ts src/utils/imageCompressor.test.ts src/utils/logUtils.test.ts"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

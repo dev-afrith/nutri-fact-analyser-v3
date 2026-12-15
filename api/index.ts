@@ -550,6 +550,317 @@ CORE GUIDANCE RULES:
   }
 });
 
+const MENU_SCAN_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    restaurantName: { type: Type.STRING },
+    cuisineSummary: { type: Type.STRING },
+    summary: { type: Type.STRING },
+    confidenceScore: { type: Type.NUMBER },
+    dishes: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          name: { type: Type.STRING },
+          category: { type: Type.STRING },
+          description: { type: Type.STRING },
+          cuisine: { type: Type.STRING },
+          priceInr: { type: Type.NUMBER },
+          dietaryClass: { type: Type.STRING },
+          servingSizeLabel: { type: Type.STRING },
+          servingGrams: { type: Type.NUMBER },
+          calories: { type: Type.NUMBER },
+          proteinG: { type: Type.NUMBER },
+          carbsG: { type: Type.NUMBER },
+          fatG: { type: Type.NUMBER },
+          fiberG: { type: Type.NUMBER },
+          sugarG: { type: Type.NUMBER },
+          sodiumMg: { type: Type.NUMBER },
+          nutritionSource: { type: Type.STRING },
+          potentialAllergens: { type: Type.ARRAY, items: { type: Type.STRING } },
+          ingredientsHint: { type: Type.STRING },
+          isIngredientDataComplete: { type: Type.BOOLEAN },
+        },
+        required: [
+          'name',
+          'category',
+          'cuisine',
+          'dietaryClass',
+          'servingSizeLabel',
+          'servingGrams',
+          'calories',
+          'proteinG',
+          'carbsG',
+          'fatG',
+        ],
+      },
+    },
+  },
+  required: ['cuisineSummary', 'summary', 'confidenceScore', 'dishes'],
+};
+
+// 4. Restaurant Menu Scanner (images, multi-page, PDF, and manual dish enrichment)
+app.post('/api/gemini/scan-menu', async (req, res) => {
+  try {
+    const { pages = [], manualDishes = [], userAllergies = [] } = req.body ?? {};
+    const validPages = Array.isArray(pages)
+      ? pages.filter(
+          (p: unknown): p is { dataBase64: string; mimeType: string } =>
+            Boolean(
+              p &&
+                typeof p === 'object' &&
+                typeof (p as { dataBase64?: unknown }).dataBase64 === 'string' &&
+                (p as { dataBase64: string }).dataBase64.length > 0
+            )
+        )
+      : [];
+    const cleanManualDishes = Array.isArray(manualDishes)
+      ? manualDishes.map((d) => String(d || '').trim()).filter(Boolean).slice(0, 20)
+      : [];
+
+    if (validPages.length === 0 && cleanManualDishes.length === 0) {
+      res.status(400).json({ error: 'Upload at least one menu image/PDF or enter dish names.' });
+      return;
+    }
+
+    const keyRouting = extractRequestKeyRouting(req);
+    const allergiesContext =
+      Array.isArray(userAllergies) && userAllergies.length > 0
+        ? `User allergies: ${userAllergies.join(', ')}. Flag any likely allergen triggers in potentialAllergens.`
+        : 'Flag major allergens (Peanuts, Milk, Eggs, Soy, Wheat, Fish, Shellfish, Tree nuts, Sesame) when likely.';
+
+    const parts: Array<{ inlineData: { mimeType: string; data: string } } | { text: string }> = [];
+    for (const page of validPages.slice(0, 6)) {
+      const safeMime =
+        page.mimeType === 'application/pdf' || page.mimeType.startsWith('image/')
+          ? page.mimeType
+          : 'image/jpeg';
+      const cleanData = page.dataBase64.includes(',')
+        ? page.dataBase64.split(',')[1]
+        : page.dataBase64;
+      parts.push({ inlineData: { mimeType: safeMime, data: cleanData } });
+    }
+
+    const manualHint =
+      cleanManualDishes.length > 0
+        ? `Also include and estimate nutrition for these manually entered dishes: ${cleanManualDishes.join(', ')}.`
+        : '';
+
+    parts.push({
+      text: `Extract restaurant menu dishes (Indian, South Indian, North Indian, and international cuisines supported). For each dish extract name, category (Starter, Main, Bread, Rice, Beverage, Dessert, etc.), short description, cuisine, priceInr (-1 if not shown), dietaryClass ('Vegetarian' | 'Eggetarian' | 'Non-Vegetarian' | 'Unknown'), realistic servingSizeLabel & servingGrams, and per-serving estimates for calories, proteinG, carbsG, fatG, fiberG, sugarG, sodiumMg (use -1 if genuinely unknown). Set nutritionSource to 'restaurant_verified' ONLY if exact calories/macros are printed on the menu, otherwise 'estimated'. Set isIngredientDataComplete to false unless full ingredients are printed. ${manualHint} ${allergiesContext}`,
+    });
+
+    const response = await executeWithGeminiResilience(
+      keyRouting,
+      FAST_MODEL,
+      async (ai, model, signal) => {
+        return ai.models.generateContent({
+          model,
+          contents: { parts },
+          config: {
+            abortSignal: signal,
+            responseMimeType: 'application/json',
+            responseSchema: MENU_SCAN_SCHEMA,
+            thinkingConfig: getThinkingConfigForModel(model),
+          },
+        });
+      },
+      28000
+    );
+
+    const parsed = JSON.parse((response.text ?? '{}').trim()) as Record<string, unknown>;
+    const rawDishes = Array.isArray(parsed.dishes) ? parsed.dishes : [];
+    const numOrNull = (val: unknown) =>
+      typeof val === 'number' && Number.isFinite(val) && val >= 0 ? Math.round(val * 10) / 10 : null;
+
+    const dishes = rawDishes.map((d: Record<string, unknown>, idx: number) => {
+      const rawDietary = String(d.dietaryClass || 'Unknown');
+      const dietaryClass =
+        rawDietary === 'Vegetarian' || rawDietary === 'Eggetarian' || rawDietary === 'Non-Vegetarian'
+          ? rawDietary
+          : 'Unknown';
+      return {
+        id: `menu_dish_${Date.now()}_${idx}`,
+        name: String(d.name || `Dish ${idx + 1}`).trim(),
+        category: String(d.category || 'Main Course').trim(),
+        description: String(d.description || '').trim(),
+        cuisine: String(d.cuisine || 'Indian').trim(),
+        priceInr: numOrNull(d.priceInr),
+        dietaryClass,
+        servingSizeLabel: String(d.servingSizeLabel || '1 serving').trim(),
+        servingGrams:
+          typeof d.servingGrams === 'number' && d.servingGrams > 0 ? Math.round(d.servingGrams) : 250,
+        calories: numOrNull(d.calories),
+        proteinG: numOrNull(d.proteinG),
+        carbsG: numOrNull(d.carbsG),
+        fatG: numOrNull(d.fatG),
+        fiberG: numOrNull(d.fiberG),
+        sugarG: numOrNull(d.sugarG),
+        sodiumMg: numOrNull(d.sodiumMg),
+        nutritionSource: d.nutritionSource === 'restaurant_verified' ? 'restaurant_verified' : 'estimated',
+        potentialAllergens: Array.isArray(d.potentialAllergens)
+          ? d.potentialAllergens.map((a) => String(a))
+          : [],
+        ingredientsHint: String(d.ingredientsHint || '').trim(),
+        isIngredientDataComplete: Boolean(d.isIngredientDataComplete),
+      };
+    });
+
+    res.json({
+      restaurantName: typeof parsed.restaurantName === 'string' ? parsed.restaurantName : '',
+      cuisineSummary: String(parsed.cuisineSummary || 'Mixed Cuisine'),
+      summary: String(parsed.summary || `Extracted ${dishes.length} menu items.`),
+      confidenceScore: typeof parsed.confidenceScore === 'number' ? parsed.confidenceScore : 0.8,
+      disclaimer:
+        'Menu nutrition values marked as Estimated are AI/reference approximations for standard portions. Restaurant recipes and oil/ghee quantities vary.',
+      dishes,
+    });
+  } catch (err) {
+    const mapped = mapGeminiError(err);
+    res.status(mapped.status).json({ error: mapped.message });
+  }
+});
+
+const PRODUCT_NUTRIENTS_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    calories: { type: Type.NUMBER },
+    proteinG: { type: Type.NUMBER },
+    carbsG: { type: Type.NUMBER },
+    totalSugarG: { type: Type.NUMBER },
+    addedSugarG: { type: Type.NUMBER },
+    totalFatG: { type: Type.NUMBER },
+    saturatedFatG: { type: Type.NUMBER },
+    transFatG: { type: Type.NUMBER },
+    fiberG: { type: Type.NUMBER },
+    sodiumMg: { type: Type.NUMBER },
+    calciumMg: { type: Type.NUMBER },
+    ironMg: { type: Type.NUMBER },
+  },
+};
+
+const PRODUCT_SCAN_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    name: { type: Type.STRING },
+    brand: { type: Type.STRING },
+    category: { type: Type.STRING },
+    barcode: { type: Type.STRING },
+    servingSizeValue: { type: Type.NUMBER },
+    servingSizeUnit: { type: Type.STRING },
+    netQuantityValue: { type: Type.NUMBER },
+    netQuantityUnit: { type: Type.STRING },
+    priceInr: { type: Type.NUMBER },
+    per100: PRODUCT_NUTRIENTS_SCHEMA,
+    perServing: PRODUCT_NUTRIENTS_SCHEMA,
+    ingredientsText: { type: Type.STRING },
+    potentialAllergens: { type: Type.ARRAY, items: { type: Type.STRING } },
+    isIngredientDataComplete: { type: Type.BOOLEAN },
+    confidenceScore: { type: Type.NUMBER },
+    notes: { type: Type.STRING },
+  },
+  required: ['name', 'per100', 'isIngredientDataComplete', 'confidenceScore'],
+};
+
+// 5. Packaged Product Nutrition Label OCR
+app.post('/api/gemini/scan-product', async (req, res) => {
+  try {
+    const { imageBase64, mimeType, barcode, productHint, userAllergies = [] } = req.body ?? {};
+    if (!imageBase64 && !barcode && !productHint) {
+      res.status(400).json({ error: 'Product label image, barcode, or product name is required.' });
+      return;
+    }
+
+    const keyRouting = extractRequestKeyRouting(req);
+    const allergiesContext =
+      Array.isArray(userAllergies) && userAllergies.length > 0
+        ? `User allergies: ${userAllergies.join(', ')}. Flag matching triggers in potentialAllergens.`
+        : 'Flag major allergens (Peanuts, Milk, Eggs, Soy, Wheat, Fish, Shellfish, Tree nuts) if present.';
+
+    const parts: Array<{ inlineData: { mimeType: string; data: string } } | { text: string }> = [];
+    if (typeof imageBase64 === 'string' && imageBase64.length > 0) {
+      const safeMime =
+        typeof mimeType === 'string' && mimeType.startsWith('image/') ? mimeType : 'image/jpeg';
+      const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+      parts.push({ inlineData: { mimeType: safeMime, data: cleanBase64 } });
+    }
+
+    parts.push({
+      text: `Extract packaged food product nutrition facts accurately for product comparison. ${barcode ? `Barcode: ${barcode}. ` : ''}${productHint ? `Product hint: ${productHint}. ` : ''}Return per100 (per 100g or 100ml) and perServing (if printed) for calories, proteinG, carbsG, totalSugarG, addedSugarG, totalFatG, saturatedFatG, transFatG, fiberG, sodiumMg, calciumMg, ironMg. CRITICAL: Use -1 for ANY nutrient that is NOT printed or unreadable—never guess or substitute 0 for missing nutrients. Extract servingSizeValue & servingSizeUnit ('g' or 'ml'), netQuantityValue & netQuantityUnit ('g' or 'ml'), priceInr (-1 if not printed), full ingredientsText, and set isIngredientDataComplete true ONLY if the full ingredients list is clearly readable. ${allergiesContext}`,
+    });
+
+    const response = await executeWithGeminiResilience(
+      keyRouting,
+      FAST_MODEL,
+      async (ai, model, signal) => {
+        return ai.models.generateContent({
+          model,
+          contents: { parts },
+          config: {
+            abortSignal: signal,
+            responseMimeType: 'application/json',
+            responseSchema: PRODUCT_SCAN_SCHEMA,
+            thinkingConfig: getThinkingConfigForModel(model),
+          },
+        });
+      },
+      26000
+    );
+
+    const parsed = JSON.parse((response.text ?? '{}').trim()) as Record<string, unknown>;
+    const normVal = (val: unknown) =>
+      typeof val === 'number' && Number.isFinite(val) && val >= 0 ? Math.round(val * 100) / 100 : null;
+    const normBlock = (obj: unknown) => {
+      const src = obj && typeof obj === 'object' ? (obj as Record<string, unknown>) : {};
+      return {
+        calories: normVal(src.calories),
+        proteinG: normVal(src.proteinG),
+        carbsG: normVal(src.carbsG),
+        totalSugarG: normVal(src.totalSugarG),
+        addedSugarG: normVal(src.addedSugarG),
+        totalFatG: normVal(src.totalFatG),
+        saturatedFatG: normVal(src.saturatedFatG),
+        transFatG: normVal(src.transFatG),
+        fiberG: normVal(src.fiberG),
+        sodiumMg: normVal(src.sodiumMg),
+        calciumMg: normVal(src.calciumMg),
+        ironMg: normVal(src.ironMg),
+      };
+    };
+
+    const rawIngredients = typeof parsed.ingredientsText === 'string' ? parsed.ingredientsText.trim() : '';
+    const servingUnit = parsed.servingSizeUnit === 'ml' ? 'ml' : 'g';
+    const netUnit = parsed.netQuantityUnit === 'ml' ? 'ml' : 'g';
+
+    res.json({
+      id: `prod_${Date.now()}`,
+      name: String(parsed.name || productHint || 'Scanned Product').trim(),
+      brand: String(parsed.brand || '').trim(),
+      category: String(parsed.category || 'Packaged Food').trim(),
+      barcode: String(parsed.barcode || barcode || '').trim() || undefined,
+      servingSizeValue: normVal(parsed.servingSizeValue),
+      servingSizeUnit: servingUnit,
+      netQuantityValue: normVal(parsed.netQuantityValue),
+      netQuantityUnit: netUnit,
+      priceInr: normVal(parsed.priceInr),
+      per100: normBlock(parsed.per100),
+      perServing: parsed.perServing ? normBlock(parsed.perServing) : null,
+      ingredientsText: rawIngredients || null,
+      potentialAllergens: Array.isArray(parsed.potentialAllergens)
+        ? parsed.potentialAllergens.map((a) => String(a))
+        : [],
+      isIngredientDataComplete: Boolean(parsed.isIngredientDataComplete && rawIngredients.length > 0),
+      source: 'ai_ocr',
+      confidenceScore: typeof parsed.confidenceScore === 'number' ? parsed.confidenceScore : 0.75,
+      notes: typeof parsed.notes === 'string' ? parsed.notes : undefined,
+    });
+  } catch (err) {
+    const mapped = mapGeminiError(err);
+    res.status(mapped.status).json({ error: mapped.message });
+  }
+});
+
 // Ensure unknown /api/* paths always return JSON instead of HTML 404 pages
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });

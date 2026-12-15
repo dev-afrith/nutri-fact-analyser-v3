@@ -4,10 +4,16 @@ import {
   DailyTotals,
   NutrientGapItem,
   NutritionTargets,
+  PackagedProductData,
+  RestaurantMenuScanResult,
   ScanResponse,
   UserProfile,
 } from '../types/nutrition';
-import { getSecondaryGeminiKey } from './storageService';
+import {
+  getScannerCacheEntry,
+  getSecondaryGeminiKey,
+  setScannerCacheEntry,
+} from './storageService';
 
 let clientRotationCounter = 0;
 
@@ -294,4 +300,131 @@ export async function sendNutritionChat(params: {
   }
 
   return (typeof data.reply === 'string' ? data.reply : '') || 'I could not generate a response right now. Please try again.';
+}
+
+const inFlightScans = new Map<string, Promise<unknown>>();
+
+function buildPayloadFingerprint(parts: Array<string | undefined>): string {
+  const joined = parts.filter(Boolean).join('|');
+  let hash = 2166136261;
+  for (let i = 0; i < joined.length; i++) {
+    hash ^= joined.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `fp_${(hash >>> 0).toString(16)}_${joined.length}`;
+}
+
+export async function scanRestaurantMenu(params: {
+  pages: Array<{ dataBase64: string; mimeType: string }>;
+  manualDishes?: string[];
+  userAllergies?: string[];
+}): Promise<RestaurantMenuScanResult> {
+  const cacheKey = `menu_${buildPayloadFingerprint([
+    ...params.pages.map((p) => `${p.mimeType}:${p.dataBase64.slice(0, 120)}:${p.dataBase64.length}`),
+    ...(params.manualDishes || []),
+    ...(params.userAllergies || []),
+  ])}`;
+
+  const cached = getScannerCacheEntry<RestaurantMenuScanResult>(cacheKey);
+  if (cached) return cached;
+
+  const existing = inFlightScans.get(cacheKey);
+  if (existing) {
+    return existing as Promise<RestaurantMenuScanResult>;
+  }
+
+  const run = (async (): Promise<RestaurantMenuScanResult> => {
+    const res = await fetchWithRotationRetry(
+      '/api/gemini/scan-menu',
+      (rotationHint) => ({
+        method: 'POST',
+        headers: buildHeaders(rotationHint),
+        body: JSON.stringify(params),
+      }),
+      { timeoutMs: 32000, maxRetries: 2 }
+    );
+
+    const data = await parseJsonResponseSafe<Record<string, unknown>>(
+      res,
+      'Failed to analyze restaurant menu'
+    );
+    if (!res.ok) {
+      throw new Error(
+        typeof data.error === 'string'
+          ? data.error
+          : 'Could not read menu clearly. Try a sharper photo or enter dishes manually.'
+      );
+    }
+
+    const result = data as unknown as RestaurantMenuScanResult;
+    if (Array.isArray(result.dishes) && result.dishes.length > 0) {
+      setScannerCacheEntry(cacheKey, result);
+    }
+    return result;
+  })();
+
+  inFlightScans.set(cacheKey, run);
+  try {
+    return await run;
+  } finally {
+    inFlightScans.delete(cacheKey);
+  }
+}
+
+export async function scanPackagedProduct(params: {
+  imageBase64?: string;
+  mimeType?: string;
+  barcode?: string;
+  productHint?: string;
+  userAllergies?: string[];
+}): Promise<PackagedProductData> {
+  const cacheKey = `product_${buildPayloadFingerprint([
+    params.imageBase64 ? `${params.imageBase64.slice(0, 120)}:${params.imageBase64.length}` : undefined,
+    params.barcode,
+    params.productHint,
+    ...(params.userAllergies || []),
+  ])}`;
+
+  const cached = getScannerCacheEntry<PackagedProductData>(cacheKey);
+  if (cached) return cached;
+
+  const existing = inFlightScans.get(cacheKey);
+  if (existing) {
+    return existing as Promise<PackagedProductData>;
+  }
+
+  const run = (async (): Promise<PackagedProductData> => {
+    const res = await fetchWithRotationRetry(
+      '/api/gemini/scan-product',
+      (rotationHint) => ({
+        method: 'POST',
+        headers: buildHeaders(rotationHint),
+        body: JSON.stringify(params),
+      }),
+      { timeoutMs: 28000, maxRetries: 2 }
+    );
+
+    const data = await parseJsonResponseSafe<Record<string, unknown>>(
+      res,
+      'Failed to extract product nutrition label'
+    );
+    if (!res.ok) {
+      throw new Error(
+        typeof data.error === 'string'
+          ? data.error
+          : 'Could not read nutrition label clearly. Try a closer photo or enter details manually.'
+      );
+    }
+
+    const result = data as unknown as PackagedProductData;
+    setScannerCacheEntry(cacheKey, result);
+    return result;
+  })();
+
+  inFlightScans.set(cacheKey, run);
+  try {
+    return await run;
+  } finally {
+    inFlightScans.delete(cacheKey);
+  }
 }

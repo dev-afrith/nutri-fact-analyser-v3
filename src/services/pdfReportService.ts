@@ -14,6 +14,8 @@ import {
   MealType,
   NutrientGapItem,
   NutritionTargets,
+  PackagedProductData,
+  ProductComparisonAnalysis,
   UserProfile,
 } from '../types/nutrition';
 
@@ -728,6 +730,124 @@ export function generateWeeklyNutritionPdf(payload: WeeklyReportPayload): string
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '') || 'patient';
   const fileName = `nutrition-${options.days}day-clinical-report-${safeSlug}-${stats.endDate}.pdf`;
+  doc.save(fileName);
+  return fileName;
+}
+
+export function exportProductComparisonPdf(params: {
+  profile: UserProfile;
+  productA: PackagedProductData;
+  productB: PackagedProductData;
+  analysis: ProductComparisonAnalysis;
+}): string {
+  const { profile, productA, productB, analysis } = params;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const margin = 14;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  let y = 16;
+
+  // Header
+  doc.setFillColor(20, 32, 13);
+  doc.rect(0, 0, pageWidth, 26, 'F');
+  doc.setTextColor(181, 228, 140);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text('NutriFact Analyzer - Product Comparison Report', margin, 11);
+  doc.setTextColor(228, 228, 231);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  const scaleLabel =
+    analysis.scaleMode === 'per_100'
+      ? 'Per 100 g / 100 ml'
+      : analysis.scaleMode === 'per_serving'
+        ? 'Per Serving'
+        : 'Entire Package';
+  doc.text(
+    sanitizePdfText(
+      `Profile: ${profile.name} (${profile.dietaryPreference} | ${profile.fitnessGoal}) | View: ${scaleLabel}`
+    ),
+    margin,
+    18.5
+  );
+
+  y = 33;
+  doc.setTextColor(24, 24, 27);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text(sanitizePdfText(analysis.headline), margin, y);
+  y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  const recLines = doc.splitTextToSize(sanitizePdfText(analysis.finalRecommendation), pageWidth - margin * 2);
+  doc.text(recLines, margin, y);
+  y += recLines.length * 4.5 + 4;
+
+  // Nutrient table
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin },
+    headStyles: { fillColor: [46, 88, 19], textColor: [255, 255, 255], fontSize: 8.5 },
+    bodyStyles: { fontSize: 8, textColor: [39, 39, 42] },
+    head: [
+      [
+        'Nutrient',
+        sanitizePdfText(`Product A: ${productA.name}`),
+        sanitizePdfText(`Product B: ${productB.name}`),
+        'Difference (B - A)',
+      ],
+    ],
+    body: [
+      ...analysis.rows.map((r) => [
+        `${r.label} (${r.unit})`,
+        r.valueA === null ? 'N/A' : `${r.valueA}`,
+        r.valueB === null ? 'N/A' : `${r.valueB}`,
+        r.difference === null
+          ? 'N/A'
+          : `${r.difference > 0 ? '+' : ''}${r.difference} ${r.unit}`,
+      ]),
+      [
+        'Serving Size',
+        productA.servingSizeValue ? `${productA.servingSizeValue} ${productA.servingSizeUnit}` : 'N/A',
+        productB.servingSizeValue ? `${productB.servingSizeValue} ${productB.servingSizeUnit}` : 'N/A',
+        '-',
+      ],
+      [
+        'Net Quantity',
+        productA.netQuantityValue ? `${productA.netQuantityValue} ${productA.netQuantityUnit}` : 'N/A',
+        productB.netQuantityValue ? `${productB.netQuantityValue} ${productB.netQuantityUnit}` : 'N/A',
+        '-',
+      ],
+      [
+        'Price (INR)',
+        productA.priceInr !== null ? `Rs. ${productA.priceInr}` : 'N/A',
+        productB.priceInr !== null ? `Rs. ${productB.priceInr}` : 'N/A',
+        productA.priceInr !== null && productB.priceInr !== null
+          ? `Rs. ${Math.round((productB.priceInr - productA.priceInr) * 10) / 10}`
+          : 'N/A',
+      ],
+    ],
+  });
+
+  y = getLastTableY(doc, y + 60) + 8;
+
+  if (analysis.whyWinner.length > 0 || analysis.considerations.length > 0) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.text('Key Highlights & Trade-Offs', margin, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.2);
+    for (const item of analysis.whyWinner) {
+      doc.text(sanitizePdfText(`+ ${item}`), margin, y);
+      y += 4.5;
+    }
+    for (const item of analysis.considerations) {
+      doc.text(sanitizePdfText(`! ${item}`), margin, y);
+      y += 4.5;
+    }
+  }
+
+  const fileName = `product-comparison-${Date.now()}.pdf`;
   doc.save(fileName);
   return fileName;
 }

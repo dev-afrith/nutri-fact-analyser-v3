@@ -4,6 +4,7 @@ import {
   FoodItem,
   LoggedFoodEntry,
   MealType,
+  SavedProductComparison,
   UserAccount,
   UserProfile,
 } from '../types/nutrition';
@@ -391,4 +392,57 @@ export function loadDemoProfileAccount(): {
     waterLogs: seededWater,
     chatHistory: initialChat,
   };
+}
+
+// ============================================================================
+// Saved Product Comparisons & Scanner Reference Cache
+// ============================================================================
+
+const SCAN_CACHE_KEY = 'nfa_scanner_cache_v1';
+
+export function getSavedComparisons(userId?: string | null): SavedProductComparison[] {
+  const uid = userId || getSessionUserId() || 'guest';
+  return readJson<SavedProductComparison[]>(userKey(uid, 'product_comparisons'), []);
+}
+
+export function saveProductComparison(
+  comparison: SavedProductComparison,
+  userId?: string | null
+): SavedProductComparison[] {
+  const uid = userId || getSessionUserId() || 'guest';
+  const existing = getSavedComparisons(uid).filter((c) => c.id !== comparison.id);
+  const updated = [comparison, ...existing].slice(0, 25);
+  writeJson(userKey(uid, 'product_comparisons'), updated);
+  return updated;
+}
+
+export function deleteSavedComparison(
+  comparisonId: string,
+  userId?: string | null
+): SavedProductComparison[] {
+  const uid = userId || getSessionUserId() || 'guest';
+  const updated = getSavedComparisons(uid).filter((c) => c.id !== comparisonId);
+  writeJson(userKey(uid, 'product_comparisons'), updated);
+  return updated;
+}
+
+export function getScannerCacheEntry<T>(cacheKey: string): T | null {
+  const cache = readJson<Record<string, { value: T; cachedAt: number }>>(SCAN_CACHE_KEY, {});
+  const entry = cache[cacheKey];
+  if (!entry) return null;
+  // Expire cached AI scan references after 24 hours
+  if (Date.now() - entry.cachedAt > 24 * 60 * 60 * 1000) {
+    return null;
+  }
+  return entry.value;
+}
+
+export function setScannerCacheEntry<T>(cacheKey: string, value: T): void {
+  const cache = readJson<Record<string, { value: T; cachedAt: number }>>(SCAN_CACHE_KEY, {});
+  const keys = Object.keys(cache);
+  if (keys.length > 30) {
+    delete cache[keys[0]];
+  }
+  cache[cacheKey] = { value, cachedAt: Date.now() };
+  writeJson(SCAN_CACHE_KEY, cache);
 }

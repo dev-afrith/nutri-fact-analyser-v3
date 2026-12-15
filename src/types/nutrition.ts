@@ -278,3 +278,166 @@ export interface ChatMessage {
   text: string;
   timestamp: string;
 }
+
+// ============================================================================
+// Restaurant Menu Scanner Types
+// ============================================================================
+
+export type MenuDietaryClass = 'Vegetarian' | 'Eggetarian' | 'Non-Vegetarian' | 'Unknown';
+
+export type MenuFilterKey =
+  | 'highest_protein'
+  | 'lowest_calories'
+  | 'high_fibre'
+  | 'low_sugar'
+  | 'low_sodium'
+  | 'low_fat'
+  | 'muscle_gain'
+  | 'weight_management'
+  | 'balanced_meal'
+  | 'vegetarian'
+  | 'budget_friendly'
+  | 'best_protein_per_rupee';
+
+export interface RestaurantMenuDish {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  cuisine: string;
+  priceInr: number | null;
+  dietaryClass: MenuDietaryClass;
+  servingSizeLabel: string;
+  servingGrams: number;
+  calories: number | null;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+  fiberG: number | null;
+  sugarG: number | null;
+  sodiumMg: number | null;
+  nutritionSource: 'restaurant_verified' | 'estimated';
+  potentialAllergens: string[];
+  ingredientsHint: string;
+  isIngredientDataComplete: boolean;
+}
+
+export interface RestaurantMenuScanResult {
+  restaurantName?: string;
+  cuisineSummary: string;
+  summary: string;
+  confidenceScore: number;
+  disclaimer: string;
+  dishes: RestaurantMenuDish[];
+}
+
+export interface MenuRecommendationCard {
+  badge: string;
+  categoryKey:
+    | 'best_overall'
+    | 'highest_protein'
+    | 'lower_calorie'
+    | 'best_value'
+    | 'balanced_meal';
+  title: string;
+  dish: RestaurantMenuDish;
+  reason: string;
+  tradeOffs: string[];
+  allergenWarnings: string[];
+  proteinPerRupee: number | null;
+}
+
+// ============================================================================
+// Smart Product Comparison Types
+// ============================================================================
+
+export type ProductNutrientKey =
+  | 'calories'
+  | 'proteinG'
+  | 'carbsG'
+  | 'totalSugarG'
+  | 'addedSugarG'
+  | 'totalFatG'
+  | 'saturatedFatG'
+  | 'transFatG'
+  | 'fiberG'
+  | 'sodiumMg'
+  | 'calciumMg'
+  | 'ironMg';
+
+export type ProductNutritionValues = Record<ProductNutrientKey, number | null>;
+
+export type ComparisonScaleMode = 'per_100' | 'per_serving' | 'entire_package';
+
+export interface PackagedProductData {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  barcode?: string;
+  servingSizeValue: number | null;
+  servingSizeUnit: 'g' | 'ml';
+  netQuantityValue: number | null;
+  netQuantityUnit: 'g' | 'ml';
+  priceInr: number | null;
+  per100: ProductNutritionValues;
+  perServing?: ProductNutritionValues | null;
+  ingredientsText: string | null;
+  potentialAllergens: string[];
+  isIngredientDataComplete: boolean;
+  source: 'ai_ocr' | 'usda' | 'manual';
+  confidenceScore?: number;
+  notes?: string;
+}
+
+export interface ProductComparisonRow {
+  key: ProductNutrientKey;
+  label: string;
+  unit: string;
+  higherIsBetter: boolean | null; // null = neutral (e.g. calories/carbs depend on goal)
+  valueA: number | null;
+  valueB: number | null;
+  difference: number | null; // valueB - valueA
+  winner: 'A' | 'B' | 'tie' | 'na';
+}
+
+export interface ProductCategoryVerdict {
+  key:
+    | 'overall'
+    | 'muscle_gain'
+    | 'weight_management'
+    | 'lower_sugar'
+    | 'higher_protein'
+    | 'higher_fibre'
+    | 'lower_sodium'
+    | 'best_value'
+    | 'dietary_match';
+  label: string;
+  winner: 'A' | 'B' | 'tie' | 'insufficient';
+  summary: string;
+}
+
+export interface ProductComparisonAnalysis {
+  sufficientData: boolean;
+  scaleMode: ComparisonScaleMode;
+  unitCompatibilityWarning: string | null;
+  unequalServingWarning: string | null;
+  recommendedWinner: 'A' | 'B' | 'tie' | 'insufficient';
+  headline: string;
+  whyWinner: string[];
+  considerations: string[];
+  allergenWarningsA: string[];
+  allergenWarningsB: string[];
+  finalRecommendation: string;
+  rows: ProductComparisonRow[];
+  categoryVerdicts: ProductCategoryVerdict[];
+}
+
+export interface SavedProductComparison {
+  id: string;
+  createdAt: string;
+  productA: PackagedProductData;
+  productB: PackagedProductData;
+  recommendedWinner: 'A' | 'B' | 'tie' | 'insufficient';
+  headline: string;
+}
