@@ -94,7 +94,7 @@ export async function fetchWithRotationRetry(
 ): Promise<Response> {
   const timeoutMs = options?.timeoutMs ?? 28000;
   const maxRetries = options?.maxRetries ?? 2;
-  const retryDelaysMs = options?.retryDelaysMs ?? [300, 800];
+  const retryDelaysMs = options?.retryDelaysMs ?? [100, 250];
   const maxTotalElapsedMs = options?.maxTotalElapsedMs ?? 45000;
   const fetchFn = options?.fetchImpl ?? fetch;
 
@@ -341,7 +341,7 @@ export async function scanRestaurantMenu(params: {
         headers: buildHeaders(rotationHint),
         body: JSON.stringify(params),
       }),
-      { timeoutMs: 32000, maxRetries: 2 }
+      { timeoutMs: 26000, maxRetries: 2, retryDelaysMs: [100, 250] }
     );
 
     const data = await parseJsonResponseSafe<Record<string, unknown>>(
@@ -401,7 +401,7 @@ export async function scanPackagedProduct(params: {
         headers: buildHeaders(rotationHint),
         body: JSON.stringify(params),
       }),
-      { timeoutMs: 28000, maxRetries: 2 }
+      { timeoutMs: 24000, maxRetries: 2, retryDelaysMs: [100, 250] }
     );
 
     const data = await parseJsonResponseSafe<Record<string, unknown>>(

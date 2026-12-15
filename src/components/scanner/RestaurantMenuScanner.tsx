@@ -168,7 +168,7 @@ export function RestaurantMenuScanner({
         });
       } else if (file.type.startsWith('image/')) {
         try {
-          const compressed = await compressImageForScan(file, 960, 0.8);
+          const compressed = await compressImageForScan(file, 800, 0.78);
           added.push({
             id: `page_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             name: file.name,

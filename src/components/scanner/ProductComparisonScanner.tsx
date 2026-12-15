@@ -128,7 +128,7 @@ function ProductSlotCard({
     onSetError('');
     onSetLoading(true);
     try {
-      const compressed = await compressImageForScan(file, 960, 0.84);
+      const compressed = await compressImageForScan(file, 800, 0.78);
       const scanned = await scanPackagedProduct({
         imageBase64: compressed.dataUrl,
         mimeType: compressed.mimeType,

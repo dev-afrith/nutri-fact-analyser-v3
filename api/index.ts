@@ -48,15 +48,22 @@ function extractRequestKeyRouting(req: express.Request): RequestKeyRouting {
   };
 }
 
+const geminiClients = new Map<string, GoogleGenAI>();
+
 function getGeminiClient(apiKey: string): GoogleGenAI {
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
+  let client = geminiClients.get(apiKey);
+  if (!client) {
+    client = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
       },
-    },
-  });
+    });
+    geminiClients.set(apiKey, client);
+  }
+  return client;
 }
 
 function getThinkingConfigForModel(model: string) {
@@ -93,8 +100,14 @@ async function executeWithGeminiResilience<T>(
     const { model: currentModel, key: selectedKey, keyIndex } = attempts[i];
     geminiKeyPool.markAttemptStarted(selectedKey, keyIndex, keys.length, Date.now());
 
+    // Fail over faster to the next rotated key when multiple keys are available
+    const effectiveTimeoutMs =
+      keys.length >= 2 && i < attempts.length - 1
+        ? Math.min(attemptTimeoutMs, 14000)
+        : attemptTimeoutMs;
+
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), attemptTimeoutMs);
+    const timer = setTimeout(() => controller.abort(), effectiveTimeoutMs);
     try {
       const client = getGeminiClient(selectedKey);
       const result = await operation(client, currentModel, controller.signal);
