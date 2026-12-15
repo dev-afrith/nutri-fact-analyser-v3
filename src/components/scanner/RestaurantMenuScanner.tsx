@@ -899,12 +899,18 @@ export function RestaurantMenuScanner({
                           />
                         </td>
                         <td className="py-2.5 pr-3 min-w-[170px]">
-                          <input
-                            type="text"
-                            value={dish.name}
-                            onChange={(e) => updateDishField(dish.id, 'name', e.target.value)}
-                            className="w-full bg-transparent font-semibold text-[#18181B] dark:text-white focus:outline-none focus:underline"
-                          />
+                          {editDishesMode ? (
+                            <input
+                              type="text"
+                              value={dish.name}
+                              onChange={(e) => updateDishField(dish.id, 'name', e.target.value)}
+                              className="w-full rounded-lg border border-zinc-300 dark:border-white/[0.15] bg-white dark:bg-[#121216] px-2 py-1 font-semibold text-[#18181B] dark:text-white"
+                            />
+                          ) : (
+                            <span className="font-semibold text-[#18181B] dark:text-white block">
+                              {dish.name}
+                            </span>
+                          )}
                           {hasUserAllergyConflict && (
                             <span className="inline-flex items-center gap-1 text-[10px] text-red-600 dark:text-red-400 font-medium">
                               <AlertTriangle className="w-3 h-3" /> Allergy warning
@@ -912,81 +918,115 @@ export function RestaurantMenuScanner({
                           )}
                         </td>
                         <td className="py-2.5 pr-3">
-                          <select
-                            value={dish.dietaryClass}
-                            onChange={(e) =>
-                              updateDishField(
-                                dish.id,
-                                'dietaryClass',
-                                e.target.value as MenuDietaryClass
-                              )
-                            }
-                            className="rounded-lg border border-[#E4E4E7] dark:border-white/[0.1] bg-white dark:bg-[#121216] px-1.5 py-1 text-[11px] text-[#18181B] dark:text-zinc-200"
-                          >
-                            <option value="Vegetarian">Veg</option>
-                            <option value="Eggetarian">Egg</option>
-                            <option value="Non-Vegetarian">Non-Veg</option>
-                            <option value="Unknown">Unknown</option>
-                          </select>
+                          {editDishesMode ? (
+                            <select
+                              value={dish.dietaryClass}
+                              onChange={(e) =>
+                                updateDishField(
+                                  dish.id,
+                                  'dietaryClass',
+                                  e.target.value as MenuDietaryClass
+                                )
+                              }
+                              className="rounded-lg border border-zinc-300 dark:border-white/[0.15] bg-white dark:bg-[#121216] px-1.5 py-1 text-[11px] text-[#18181B] dark:text-zinc-200"
+                            >
+                              <option value="Vegetarian">Veg</option>
+                              <option value="Eggetarian">Egg</option>
+                              <option value="Non-Vegetarian">Non-Veg</option>
+                              <option value="Unknown">Unknown</option>
+                            </select>
+                          ) : (
+                            <span className="text-[11px] text-[#52525B] dark:text-zinc-300">
+                              {dish.dietaryClass === 'Vegetarian'
+                                ? 'Veg'
+                                : dish.dietaryClass === 'Eggetarian'
+                                  ? 'Egg'
+                                  : dish.dietaryClass === 'Non-Vegetarian'
+                                    ? 'Non-Veg'
+                                    : 'Unknown'}
+                            </span>
+                          )}
                         </td>
-                        <td className="py-2.5 pr-3 w-20">
-                          <input
-                            type="number"
-                            value={dish.priceInr ?? ''}
-                            placeholder="N/A"
-                            onChange={(e) =>
-                              updateDishField(
-                                dish.id,
-                                'priceInr',
-                                e.target.value === '' ? null : Number(e.target.value)
-                              )
-                            }
-                            className="w-16 rounded-lg border border-[#E4E4E7] dark:border-white/[0.1] bg-white dark:bg-[#121216] px-2 py-1 text-xs font-mono text-[#18181B] dark:text-white"
-                          />
+                        <td className="py-2.5 pr-3 w-20 font-mono text-[#18181B] dark:text-zinc-200">
+                          {editDishesMode ? (
+                            <input
+                              type="number"
+                              value={dish.priceInr ?? ''}
+                              placeholder="N/A"
+                              onChange={(e) =>
+                                updateDishField(
+                                  dish.id,
+                                  'priceInr',
+                                  e.target.value === '' ? null : Number(e.target.value)
+                                )
+                              }
+                              className="w-16 rounded-lg border border-zinc-300 dark:border-white/[0.15] bg-white dark:bg-[#121216] px-2 py-1 text-xs font-mono text-[#18181B] dark:text-white"
+                            />
+                          ) : dish.priceInr !== null ? (
+                            `₹${dish.priceInr}`
+                          ) : (
+                            'N/A'
+                          )}
                         </td>
-                        <td className="py-2.5 pr-3 w-20">
-                          <input
-                            type="number"
-                            value={dish.servingGrams}
-                            onChange={(e) =>
-                              updateDishField(
-                                dish.id,
-                                'servingGrams',
-                                Math.max(10, Number(e.target.value) || 100)
-                              )
-                            }
-                            className="w-16 rounded-lg border border-[#E4E4E7] dark:border-white/[0.1] bg-white dark:bg-[#121216] px-2 py-1 text-xs font-mono text-[#18181B] dark:text-white"
-                          />
+                        <td className="py-2.5 pr-3 w-20 font-mono text-[#18181B] dark:text-zinc-200">
+                          {editDishesMode ? (
+                            <input
+                              type="number"
+                              value={dish.servingGrams}
+                              onChange={(e) =>
+                                updateDishField(
+                                  dish.id,
+                                  'servingGrams',
+                                  Math.max(10, Number(e.target.value) || 100)
+                                )
+                              }
+                              className="w-16 rounded-lg border border-zinc-300 dark:border-white/[0.15] bg-white dark:bg-[#121216] px-2 py-1 text-xs font-mono text-[#18181B] dark:text-white"
+                            />
+                          ) : (
+                            `${dish.servingGrams}g`
+                          )}
                         </td>
-                        <td className="py-2.5 pr-3 w-20">
-                          <input
-                            type="number"
-                            value={dish.calories ?? ''}
-                            placeholder="N/A"
-                            onChange={(e) =>
-                              updateDishField(
-                                dish.id,
-                                'calories',
-                                e.target.value === '' ? null : Number(e.target.value)
-                              )
-                            }
-                            className="w-16 rounded-lg border border-[#E4E4E7] dark:border-white/[0.1] bg-white dark:bg-[#121216] px-2 py-1 text-xs font-mono text-[#18181B] dark:text-white"
-                          />
+                        <td className="py-2.5 pr-3 w-20 font-mono text-[#18181B] dark:text-zinc-200">
+                          {editDishesMode ? (
+                            <input
+                              type="number"
+                              value={dish.calories ?? ''}
+                              placeholder="N/A"
+                              onChange={(e) =>
+                                updateDishField(
+                                  dish.id,
+                                  'calories',
+                                  e.target.value === '' ? null : Number(e.target.value)
+                                )
+                              }
+                              className="w-16 rounded-lg border border-zinc-300 dark:border-white/[0.15] bg-white dark:bg-[#121216] px-2 py-1 text-xs font-mono text-[#18181B] dark:text-white"
+                            />
+                          ) : dish.calories !== null ? (
+                            `${dish.calories}`
+                          ) : (
+                            'N/A'
+                          )}
                         </td>
-                        <td className="py-2.5 pr-3 w-20">
-                          <input
-                            type="number"
-                            value={dish.proteinG ?? ''}
-                            placeholder="N/A"
-                            onChange={(e) =>
-                              updateDishField(
-                                dish.id,
-                                'proteinG',
-                                e.target.value === '' ? null : Number(e.target.value)
-                              )
-                            }
-                            className="w-16 rounded-lg border border-[#E4E4E7] dark:border-white/[0.1] bg-white dark:bg-[#121216] px-2 py-1 text-xs font-mono text-[#18181B] dark:text-white"
-                          />
+                        <td className="py-2.5 pr-3 w-20 font-mono text-[#18181B] dark:text-zinc-200">
+                          {editDishesMode ? (
+                            <input
+                              type="number"
+                              value={dish.proteinG ?? ''}
+                              placeholder="N/A"
+                              onChange={(e) =>
+                                updateDishField(
+                                  dish.id,
+                                  'proteinG',
+                                  e.target.value === '' ? null : Number(e.target.value)
+                                )
+                              }
+                              className="w-16 rounded-lg border border-zinc-300 dark:border-white/[0.15] bg-white dark:bg-[#121216] px-2 py-1 text-xs font-mono text-[#18181B] dark:text-white"
+                            />
+                          ) : dish.proteinG !== null ? (
+                            `${dish.proteinG}g`
+                          ) : (
+                            'N/A'
+                          )}
                         </td>
                         <td className="py-2.5 pr-3">
                           <span className="text-[11px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300">
