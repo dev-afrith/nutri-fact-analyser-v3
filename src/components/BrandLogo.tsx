@@ -16,21 +16,21 @@ export function BrandLogo({ size = 'md', inverted = false, className = '' }: Bra
       className={`inline-flex items-center gap-2.5 select-none shrink-0 ${className}`}
       aria-label="NutriFact Analyzer"
     >
-      {/* Bespoke Radiant Orange Nutrition Intelligence Mark */}
+      {/* Bespoke Pistachio Green Nutrition Intelligence Mark */}
       <svg
         width={markSize}
         height={markSize}
         viewBox="0 0 36 36"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0 drop-shadow-[0_0_12px_rgba(249,115,22,0.45)]"
+        className="shrink-0 drop-shadow-[0_0_12px_rgba(181,228,140,0.5)]"
         aria-hidden="true"
       >
         <defs>
           <linearGradient id={gradId} x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FDBA74" />
-            <stop offset="50%" stopColor="#FB923C" />
-            <stop offset="100%" stopColor="#FF8A65" />
+            <stop offset="0%" stopColor="#D8F3B0" />
+            <stop offset="50%" stopColor="#B5E48C" />
+            <stop offset="100%" stopColor="#A3D977" />
           </linearGradient>
         </defs>
         {/* Rounded Squircle Base */}
@@ -64,18 +64,18 @@ export function BrandLogo({ size = 'md', inverted = false, className = '' }: Bra
         {/* Clean Leaf Stem / Scan Pulse Vein */}
         <path
           d="M11.6 25.2L19.6 17.2"
-          stroke="#EA580C"
+          stroke="#14200D"
           strokeWidth="1.85"
           strokeLinecap="round"
         />
         <path
           d="M16.2 20.6H19.4"
-          stroke="#EA580C"
+          stroke="#14200D"
           strokeWidth="1.55"
           strokeLinecap="round"
         />
         {/* Precision AI Node Dot */}
-        <circle cx="25.5" cy="24.2" r="2.1" fill="#FEF3C7" />
+        <circle cx="25.5" cy="24.2" r="2.1" fill="#D8F3B0" />
       </svg>
 
       {/* Bespoke Typographic Wordmark Lockup */}
@@ -88,14 +88,14 @@ export function BrandLogo({ size = 'md', inverted = false, className = '' }: Bra
           <span className={inverted ? 'text-white' : 'text-[#18181B] dark:text-white'}>
             Nutri
           </span>
-          <span className="bg-gradient-to-r from-[#FDBA74] via-[#FB923C] to-[#FF8A65] bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[#2E5813] via-[#4A851C] to-[#2E5813] dark:from-[#D8F3B0] dark:via-[#B5E48C] dark:to-[#A3D977] bg-clip-text text-transparent">
             Fact
           </span>
         </span>
         <span
           className={`font-sans font-semibold uppercase tracking-[0.18em] mt-[2px] ${
             isSm ? 'text-[8.5px]' : 'text-[9px]'
-          } ${inverted ? 'text-amber-200' : 'text-[#71717A] dark:text-zinc-400'}`}
+          } ${inverted ? 'text-[#D8F3B0]' : 'text-[#71717A] dark:text-zinc-400'}`}
         >
           Analyzer
         </span>

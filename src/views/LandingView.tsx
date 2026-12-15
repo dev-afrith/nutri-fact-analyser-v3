@@ -14,7 +14,7 @@ export function LandingView({ onNavigate, onLoadDemo }: LandingViewProps) {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#0C0A0E] text-zinc-900 dark:text-zinc-100 flex flex-col selection:bg-orange-400/25 selection:text-orange-950 dark:selection:text-white">
+    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#0C0A0E] text-zinc-900 dark:text-zinc-100 flex flex-col selection:bg-[#B5E48C]/35 selection:text-[#14200D] dark:selection:text-white">
       {/* Apple-Style Frosted Top Bar */}
       <header className="sticky top-0 z-30 bg-white/70 dark:bg-[#0C0A0E]/70 backdrop-blur-2xl border-b border-black/[0.04] dark:border-white/[0.08]">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-6">
@@ -41,9 +41,9 @@ export function LandingView({ onNavigate, onLoadDemo }: LandingViewProps) {
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-300" />
+                <Sun className="w-4 h-4 text-[#B5E48C]" />
               ) : (
-                <Moon className="w-4 h-4 text-orange-400" />
+                <Moon className="w-4 h-4 text-[#2E5813]" />
               )}
             </button>
             <button
@@ -68,9 +68,9 @@ export function LandingView({ onNavigate, onLoadDemo }: LandingViewProps) {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 dark:bg-orange-400/10 border border-orange-400/20 text-orange-700 dark:text-amber-300 text-xs font-medium"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B5E48C]/15 border border-[#B5E48C]/35 text-[#2E5813] dark:text-[#D8F3B0] text-xs font-medium"
             >
-              <Sparkles className="w-3.5 h-3.5 text-orange-500 dark:text-amber-300" />
+              <Sparkles className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
               <span>Smart Nutrition &amp; Macro Intelligence</span>
             </motion.div>
 
@@ -81,7 +81,7 @@ export function LandingView({ onNavigate, onLoadDemo }: LandingViewProps) {
               className="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-zinc-950 dark:text-white tracking-tight leading-[1.08]"
             >
               Nutrition clarity,{' '}
-              <span className="bg-gradient-to-r from-orange-500 via-amber-400 to-coral-accent dark:from-amber-300 dark:via-orange-300 dark:to-orange-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#2E5813] via-[#4A851C] to-[#2E5813] dark:from-[#D8F3B0] dark:via-[#B5E48C] dark:to-[#A3D977] bg-clip-text text-transparent">
                 simplified.
               </span>
             </motion.h1>
@@ -117,7 +117,7 @@ export function LandingView({ onNavigate, onLoadDemo }: LandingViewProps) {
                 className="btn-huly-glass px-5 py-3.5 rounded-2xl text-sm font-semibold text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-2"
               >
                 <span>Explore Demo Profile</span>
-                <ArrowRight className="w-4 h-4 text-orange-500 dark:text-amber-400" />
+                <ArrowRight className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
               </button>
             </motion.div>
           </div>
@@ -132,10 +132,10 @@ export function LandingView({ onNavigate, onLoadDemo }: LandingViewProps) {
             {/* Stat Card 1: Caloric Pacing */}
             <div className="ios-glass p-6 sm:p-7 flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-2xl bg-orange-500/10 border border-orange-400/20 flex items-center justify-center mb-4">
-                  <Flame className="w-5 h-5 text-orange-500 dark:text-amber-300" />
+                <div className="w-10 h-10 rounded-2xl bg-[#B5E48C]/15 border border-[#B5E48C]/35 flex items-center justify-center mb-4">
+                  <Flame className="w-5 h-5 text-[#2E5813] dark:text-[#B5E48C]" />
                 </div>
-                <div className="text-xs font-semibold text-orange-600 dark:text-amber-400 uppercase tracking-wider">
+                <div className="text-xs font-semibold text-[#2E5813] dark:text-[#D8F3B0] uppercase tracking-wider">
                   Caloric Pacing
                 </div>
                 <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 dark:text-white mt-1 tabular-nums">
@@ -154,10 +154,10 @@ export function LandingView({ onNavigate, onLoadDemo }: LandingViewProps) {
             {/* Stat Card 2: Macro Balance */}
             <div className="ios-glass p-6 sm:p-7 flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-400/20 flex items-center justify-center mb-4">
-                  <PieChart className="w-5 h-5 text-amber-500 dark:text-amber-300" />
+                <div className="w-10 h-10 rounded-2xl bg-[#B5E48C]/15 border border-[#B5E48C]/30 flex items-center justify-center mb-4">
+                  <PieChart className="w-5 h-5 text-[#2E5813] dark:text-[#B5E48C]" />
                 </div>
-                <div className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                <div className="text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] uppercase tracking-wider">
                   Balanced Macros
                 </div>
                 <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 dark:text-white mt-1 tabular-nums">
@@ -211,9 +211,9 @@ export function LandingView({ onNavigate, onLoadDemo }: LandingViewProps) {
             className="btn-huly-glass px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 text-[11px]"
           >
             {theme === 'dark' ? (
-              <Sun className="w-3 h-3 text-amber-300" />
+              <Sun className="w-3 h-3 text-[#B5E48C]" />
             ) : (
-              <Moon className="w-3 h-3 text-orange-400" />
+              <Moon className="w-3 h-3 text-[#2E5813]" />
             )}
             <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
           </button>

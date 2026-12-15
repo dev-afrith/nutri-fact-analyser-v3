@@ -37,38 +37,38 @@ export function CinematicBackdrop({ variant = 'dashboard' }: CinematicBackdropPr
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
-        {/* Soft Warm Atmospheric Edge Glows */}
+        {/* Soft Pistachio Atmospheric Edge Glows */}
         <div
-          className="huly-orb-1 absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full opacity-25 dark:opacity-35 blur-[120px]"
+          className="huly-orb-1 absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full opacity-20 dark:opacity-30 blur-[120px]"
           style={{
             background:
-              'radial-gradient(circle, rgba(251, 146, 60, 0.35) 0%, rgba(254, 215, 170, 0.15) 50%, transparent 70%)',
+              'radial-gradient(circle, rgba(181, 228, 140, 0.3) 0%, rgba(216, 243, 176, 0.12) 50%, transparent 70%)',
           }}
         />
         <div
-          className="huly-orb-2 absolute top-1/4 -right-24 w-[500px] h-[500px] rounded-full opacity-20 dark:opacity-30 blur-[130px]"
+          className="huly-orb-2 absolute top-1/4 -right-24 w-[500px] h-[500px] rounded-full opacity-15 dark:opacity-25 blur-[130px]"
           style={{
             background:
-              'radial-gradient(circle, rgba(255, 138, 101, 0.3) 0%, rgba(253, 186, 116, 0.15) 52%, transparent 72%)',
+              'radial-gradient(circle, rgba(163, 217, 119, 0.25) 0%, rgba(181, 228, 140, 0.12) 52%, transparent 72%)',
           }}
         />
 
-        {/* Warm Organic Amber & Creamy Orange Center Glow */}
+        {/* Soft Organic Pistachio Center Glow */}
         <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[640px] max-w-full">
           {/* Wide Soft Creamy Halo */}
           <div
-            className="absolute -top-12 bottom-0 left-1/2 -translate-x-1/2 w-[480px] blur-[90px] opacity-25 dark:opacity-40"
+            className="absolute -top-12 bottom-0 left-1/2 -translate-x-1/2 w-[480px] blur-[90px] opacity-20 dark:opacity-35"
             style={{
               background:
-                'linear-gradient(180deg, rgba(251, 146, 60, 0.35) 0%, rgba(253, 186, 116, 0.25) 40%, rgba(255, 138, 101, 0.15) 75%, transparent 100%)',
+                'linear-gradient(180deg, rgba(181, 228, 140, 0.25) 0%, rgba(216, 243, 176, 0.18) 40%, rgba(163, 217, 119, 0.1) 75%, transparent 100%)',
             }}
           />
-          {/* Horizon Base Warm Bloom */}
+          {/* Horizon Base Bloom */}
           <div
-            className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[560px] h-[180px] rounded-full blur-[75px] opacity-20 dark:opacity-45"
+            className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[560px] h-[180px] rounded-full blur-[75px] opacity-15 dark:opacity-35"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(251, 146, 60, 0.4) 0%, rgba(254, 215, 170, 0.2) 45%, transparent 72%)',
+                'radial-gradient(ellipse at center, rgba(181, 228, 140, 0.3) 0%, rgba(216, 243, 176, 0.15) 45%, transparent 72%)',
             }}
           />
         </div>
@@ -78,17 +78,17 @@ export function CinematicBackdrop({ variant = 'dashboard' }: CinematicBackdropPr
           className="absolute inset-0 opacity-[0.035] dark:opacity-[0.05]"
           style={{
             backgroundImage:
-              'linear-gradient(rgba(249, 115, 22, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(249, 115, 22, 0.4) 1px, transparent 1px)',
+              'linear-gradient(rgba(181, 228, 140, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(181, 228, 140, 0.3) 1px, transparent 1px)',
             backgroundSize: '64px 64px',
             maskImage: 'radial-gradient(ellipse 70% 65% at 50% 35%, black 20%, transparent 100%)',
           }}
         />
 
-        {/* Warm Floating Embers */}
+        {/* Floating Embers */}
         {HERO_PARTICLES.map((p, idx) => (
           <span
             key={idx}
-            className="huly-particle absolute rounded-full bg-amber-400 dark:bg-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.85)]"
+            className="huly-particle absolute rounded-full bg-[#D8F3B0] shadow-[0_0_8px_rgba(181,228,140,0.85)]"
             style={
               {
                 left: p.left,
@@ -111,28 +111,28 @@ export function CinematicBackdrop({ variant = 'dashboard' }: CinematicBackdropPr
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 overflow-hidden select-none z-0"
     >
-      {/* Top Center Subtle Warm Ambient Spill */}
+      {/* Top Center Subtle Ambient Spill */}
       <div
-        className="absolute -top-36 left-1/2 -translate-x-1/2 w-[840px] h-[340px] rounded-full blur-[115px] opacity-15 dark:opacity-30"
+        className="absolute -top-36 left-1/2 -translate-x-1/2 w-[840px] h-[340px] rounded-full blur-[115px] opacity-15 dark:opacity-25"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(249, 115, 22, 0.45) 0%, rgba(245, 158, 11, 0.22) 45%, transparent 75%)',
+            'radial-gradient(ellipse at center, rgba(181, 228, 140, 0.35) 0%, rgba(216, 243, 176, 0.15) 45%, transparent 75%)',
         }}
       />
 
-      {/* Slowly Drifting Warm Amber & Tangerine Orbs */}
+      {/* Slowly Drifting Subtle Orbs */}
       <div
-        className="huly-orb-1 absolute top-[12%] -left-24 w-[460px] h-[460px] rounded-full blur-[130px] opacity-15 dark:opacity-25"
+        className="huly-orb-1 absolute top-[12%] -left-24 w-[460px] h-[460px] rounded-full blur-[130px] opacity-12 dark:opacity-20"
         style={{
           background:
-            'radial-gradient(circle, rgba(249, 115, 22, 0.4) 0%, rgba(245, 158, 11, 0.15) 55%, transparent 75%)',
+            'radial-gradient(circle, rgba(181, 228, 140, 0.3) 0%, rgba(216, 243, 176, 0.1) 55%, transparent 75%)',
         }}
       />
       <div
-        className="huly-orb-2 absolute bottom-[-10%] right-[-6%] w-[520px] h-[520px] rounded-full blur-[135px] opacity-15 dark:opacity-25"
+        className="huly-orb-2 absolute bottom-[-10%] right-[-6%] w-[520px] h-[520px] rounded-full blur-[135px] opacity-12 dark:opacity-20"
         style={{
           background:
-            'radial-gradient(circle, rgba(234, 88, 12, 0.4) 0%, rgba(251, 191, 36, 0.15) 55%, transparent 75%)',
+            'radial-gradient(circle, rgba(163, 217, 119, 0.25) 0%, rgba(181, 228, 140, 0.1) 55%, transparent 75%)',
         }}
       />
 
@@ -141,7 +141,7 @@ export function CinematicBackdrop({ variant = 'dashboard' }: CinematicBackdropPr
         {DASHBOARD_PARTICLES.map((p, idx) => (
           <span
             key={idx}
-            className="huly-particle absolute rounded-full bg-amber-400/75 shadow-[0_0_6px_rgba(245,158,11,0.7)]"
+            className="huly-particle absolute rounded-full bg-[#D8F3B0]/75 shadow-[0_0_6px_rgba(181,228,140,0.7)]"
             style={
               {
                 left: p.left,

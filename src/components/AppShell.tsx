@@ -160,7 +160,7 @@ export function AppShell({
                       onClick={() => handleSelect(item.view)}
                       className={`group relative w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-medium transition-colors duration-200 whitespace-nowrap ${
                         isActive
-                          ? 'text-orange-700 dark:text-white'
+                          ? 'text-[#1D3E0C] dark:text-[#D8F3B0]'
                           : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100'
                       }`}
                     >
@@ -168,14 +168,14 @@ export function AppShell({
                         <motion.span
                           layoutId={`${layoutPrefix}-active-pill`}
                           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 rounded-xl bg-orange-500/12 dark:bg-gradient-to-r dark:from-orange-500/22 dark:via-amber-500/16 dark:to-orange-600/12 border border-orange-500/25 dark:border-orange-400/30 shadow-[0_0_20px_-6px_rgba(249,115,22,0.55)]"
+                          className="absolute inset-0 rounded-xl bg-[#B5E48C]/15 dark:bg-gradient-to-r dark:from-[#B5E48C]/20 dark:via-[#D8F3B0]/15 dark:to-[#A3D977]/15 border border-[#B5E48C]/35 dark:border-[#B5E48C]/30 shadow-[0_0_20px_-6px_rgba(181,228,140,0.4)]"
                         />
                       )}
                       {isActive && (
                         <motion.span
                           layoutId={`${layoutPrefix}-active-bar`}
                           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-gradient-to-b from-amber-400 via-orange-400 to-orange-600 shadow-[0_0_10px_rgba(251,146,60,0.9)]"
+                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-gradient-to-b from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_10px_rgba(181,228,140,0.85)]"
                         />
                       )}
                       {!isActive && (
@@ -184,8 +184,8 @@ export function AppShell({
                       <Icon
                         className={`relative z-10 w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${
                           isActive
-                            ? 'text-orange-600 dark:text-amber-400 drop-shadow-[0_0_6px_rgba(249,115,22,0.65)]'
-                            : 'text-zinc-500 dark:text-zinc-500 group-hover:text-orange-500 dark:group-hover:text-amber-300'
+                            ? 'text-[#2E5813] dark:text-[#B5E48C] drop-shadow-[0_0_6px_rgba(181,228,140,0.65)]'
+                            : 'text-zinc-500 dark:text-zinc-500 group-hover:text-[#2E5813] dark:group-hover:text-[#D8F3B0]'
                         }`}
                       />
                       <span className="relative z-10 truncate">{item.label}</span>
@@ -212,7 +212,7 @@ export function AppShell({
           <button
             type="button"
             onClick={() => handleSelect('dashboard')}
-            className="flex items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 hover:opacity-90 active:scale-[0.98] transition-all"
+            className="flex items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B5E48C]/50 hover:opacity-90 active:scale-[0.98] transition-all"
             aria-label="Go to Dashboard"
           >
             <BrandLogo size="md" />
@@ -227,7 +227,7 @@ export function AppShell({
             className="btn-huly-glass w-full px-3 py-2 rounded-xl text-xs text-zinc-600 dark:text-zinc-400 flex items-center justify-between"
           >
             <span className="inline-flex items-center gap-2">
-              <Search className="w-3.5 h-3.5 text-orange-500 dark:text-amber-400" />
+              <Search className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
               <span>Quick jump or log...</span>
             </span>
             <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-white/[0.07] text-zinc-600 dark:text-zinc-400">
@@ -250,7 +250,7 @@ export function AppShell({
             <AnimatedProgressBar
               percentage={dailyPct}
               heightClass="h-1.5"
-              barClassName="bg-gradient-to-r from-amber-400 via-orange-500 to-orange-600 shadow-[0_0_10px_rgba(249,115,22,0.6)]"
+              barClassName="bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_10px_rgba(181,228,140,0.6)]"
             />
           </div>
 
@@ -261,7 +261,7 @@ export function AppShell({
               className="w-full px-2.5 py-2 rounded-xl hover:bg-zinc-100/80 dark:hover:bg-white/[0.05] transition-colors flex items-center justify-between gap-2.5 text-left"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500/20 via-orange-500/20 to-amber-600/20 border border-orange-500/30 text-orange-700 dark:text-amber-300 font-display font-bold text-xs flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#D8F3B0]/25 via-[#B5E48C]/25 to-[#A3D977]/25 border border-[#B5E48C]/40 text-[#14200D] dark:text-[#D8F3B0] font-display font-bold text-xs flex items-center justify-center shrink-0">
                   {initials || 'NA'}
                 </div>
                 <div className="min-w-0">
@@ -288,7 +288,7 @@ export function AppShell({
                   <button
                     type="button"
                     onClick={() => handleSelect('settings')}
-                    className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/10 flex items-center gap-2 transition-colors"
+                    className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-[#B5E48C]/15 flex items-center gap-2 transition-colors"
                   >
                     <Settings className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                     <span>Profile &amp; Settings</span>
@@ -299,12 +299,12 @@ export function AppShell({
                       toggleTheme();
                       setProfileMenuOpen(false);
                     }}
-                    className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/10 flex items-center gap-2 transition-colors"
+                    className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-[#B5E48C]/15 flex items-center gap-2 transition-colors"
                   >
                     {theme === 'dark' ? (
-                      <Sun className="w-3.5 h-3.5 text-amber-400" />
+                      <Sun className="w-3.5 h-3.5 text-[#B5E48C]" />
                     ) : (
-                      <Moon className="w-3.5 h-3.5 text-orange-500" />
+                      <Moon className="w-3.5 h-3.5 text-[#2E5813]" />
                     )}
                     <span>{theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
                   </button>
@@ -372,9 +372,9 @@ export function AppShell({
                   className="btn-huly-glass px-3 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5"
                 >
                   {theme === 'dark' ? (
-                    <Sun className="w-3.5 h-3.5 text-amber-400" />
+                    <Sun className="w-3.5 h-3.5 text-[#B5E48C]" />
                   ) : (
-                    <Moon className="w-3.5 h-3.5 text-orange-500" />
+                    <Moon className="w-3.5 h-3.5 text-[#2E5813]" />
                   )}
                   <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
                 </button>
@@ -409,7 +409,7 @@ export function AppShell({
               <Menu className="w-5 h-5" />
             </button>
             <div className="hidden lg:flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-orange-400 shadow-[0_0_8px_rgba(249,115,22,0.9)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#B5E48C] shadow-[0_0_8px_rgba(181,228,140,0.9)]" />
               <span>Remaining</span>
               <span aria-hidden="true">·</span>
               <AnimatedNumber
@@ -435,9 +435,9 @@ export function AppShell({
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4 h-4 text-[#B5E48C]" />
               ) : (
-                <Moon className="w-4 h-4 text-orange-500" />
+                <Moon className="w-4 h-4 text-[#2E5813]" />
               )}
             </button>
 
@@ -486,14 +486,14 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={() => handleSelect(view)}
-                  className={`btn-orange-primary w-[66px] h-12 rounded-2xl flex flex-col items-center justify-center text-[11px] font-semibold ${
+                  className={`btn-pista-primary w-[66px] h-12 rounded-2xl flex flex-col items-center justify-center text-[11px] font-semibold ${
                     isActive
-                      ? 'ring-2 ring-amber-300/80 ring-offset-2 ring-offset-white dark:ring-offset-[#0E0C10]'
+                      ? 'ring-2 ring-[#B5E48C]/90 ring-offset-2 ring-offset-white dark:ring-offset-[#0E0C10]'
                       : ''
                   }`}
                 >
-                  <Icon className="w-[18px] h-[18px] mb-0.5 shrink-0" />
-                  <span className="whitespace-nowrap leading-none">{item.shortLabel}</span>
+                  <Icon className="w-[18px] h-[18px] mb-0.5 shrink-0 text-[#14200D]" />
+                  <span className="whitespace-nowrap leading-none text-[#14200D]">{item.shortLabel}</span>
                 </button>
               </div>
             );
@@ -506,7 +506,7 @@ export function AppShell({
               onClick={() => handleSelect(view)}
               className={`relative w-full flex flex-col items-center justify-center h-11 rounded-xl text-[11px] font-medium transition-colors ${
                 isActive
-                  ? 'text-orange-600 dark:text-amber-400 font-semibold'
+                  ? 'text-[#2E5813] dark:text-[#B5E48C] font-semibold'
                   : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
@@ -514,7 +514,7 @@ export function AppShell({
                 <motion.span
                   layoutId="mobile-bottom-glow"
                   transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                  className="absolute -top-1.5 w-6 h-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)]"
+                  className="absolute -top-1.5 w-6 h-0.5 rounded-full bg-gradient-to-r from-[#D8F3B0] to-[#B5E48C] shadow-[0_0_8px_rgba(181,228,140,0.9)]"
                 />
               )}
               <Icon className="w-[18px] h-[18px] mb-0.5 shrink-0" />

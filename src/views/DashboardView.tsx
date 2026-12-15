@@ -241,7 +241,7 @@ export function DashboardView({
           <div>
             <h2 className="font-display font-bold text-2xl sm:text-[28px] text-zinc-900 dark:text-white tracking-tight">
               Good day,{' '}
-              <span className="bg-gradient-to-r from-orange-600 via-amber-500 to-orange-500 dark:from-white dark:via-orange-200 dark:to-amber-300 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#2E5813] via-[#4A851C] to-[#2E5813] dark:from-[#D8F3B0] dark:via-[#B5E48C] dark:to-[#A3D977] bg-clip-text text-transparent">
                 {profile.name.split(' ')[0]}
               </span>
             </h2>
@@ -250,7 +250,7 @@ export function DashboardView({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <span className="px-2.5 py-1 rounded-lg bg-orange-500/12 border border-orange-400/25 text-orange-700 dark:text-amber-300 text-xs font-semibold">
+            <span className="px-2.5 py-1 rounded-lg bg-[#B5E48C]/15 border border-[#B5E48C]/35 text-[#2E5813] dark:text-[#D8F3B0] text-xs font-semibold">
               {profile.fitnessGoal}
             </span>
             <span className="px-2.5 py-1 rounded-lg bg-white/75 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.08] text-zinc-800 dark:text-zinc-200 text-xs font-medium">
@@ -271,7 +271,7 @@ export function DashboardView({
             onClick={onOpenWeeklyReport}
             className="btn-huly-glass px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <FileText className="w-4 h-4 text-amber-400" />
+            <FileText className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
             <span>Weekly PDF</span>
           </button>
           <button
@@ -279,7 +279,7 @@ export function DashboardView({
             onClick={() => onNavigate('calculator')}
             className="btn-huly-glass px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Calculator className="w-4 h-4 text-orange-400" />
+            <Calculator className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
             <span>Lookup Food</span>
           </button>
           <button
@@ -306,7 +306,7 @@ export function DashboardView({
                 Daily energy budget calibrated to your {profile.fitnessGoal.toLowerCase()} target
               </p>
             </div>
-            <span className="text-xs font-mono font-semibold text-orange-700 dark:text-amber-300 bg-orange-500/12 border border-orange-400/25 px-2.5 py-1 rounded-lg tabular-nums self-start sm:self-center">
+            <span className="text-xs font-mono font-semibold text-[#2E5813] dark:text-[#D8F3B0] bg-[#B5E48C]/15 border border-[#B5E48C]/35 px-2.5 py-1 rounded-lg tabular-nums self-start sm:self-center">
               <AnimatedNumber value={caloriePct} suffix="%" /> of daily target
             </span>
           </div>
@@ -317,8 +317,8 @@ export function DashboardView({
               percentage={caloriePct}
               size={124}
               strokeWidth={10}
-              startColor={overCalories > 0 ? '#F43F5E' : '#F97316'}
-              endColor={overCalories > 0 ? '#EF4444' : '#F59E0B'}
+              startColor={overCalories > 0 ? '#F43F5E' : '#B5E48C'}
+              endColor={overCalories > 0 ? '#EF4444' : '#A3D977'}
             >
               <AnimatedNumber
                 value={caloriePct}
@@ -359,16 +359,16 @@ export function DashboardView({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-orange-500/[0.08] dark:bg-gradient-to-br dark:from-orange-500/12 dark:to-amber-500/12 border border-orange-400/25">
+              <div className="p-4 rounded-xl bg-[#B5E48C]/[0.1] dark:bg-gradient-to-br dark:from-[#B5E48C]/15 dark:to-[#A3D977]/10 border border-[#B5E48C]/35">
                 <div className="flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-300">
                   <span>{overCalories > 0 ? 'Over Budget' : 'Remaining'}</span>
-                  <Utensils className="w-3.5 h-3.5 text-orange-500 dark:text-amber-300" />
+                  <Utensils className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
                 </div>
                 <div
                   className={`font-mono text-2xl font-bold tabular-nums mt-1.5 ${
                     overCalories > 0
                       ? 'text-red-500 dark:text-red-400'
-                      : 'text-orange-600 dark:text-amber-300'
+                      : 'text-[#2E5813] dark:text-[#D8F3B0]'
                   }`}
                 >
                   <AnimatedNumber
@@ -490,8 +490,8 @@ export function DashboardView({
       <section className="saas-card rounded-2xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500/20 via-orange-500/20 to-amber-600/20 border border-orange-400/30 shadow-[0_0_16px_-4px_rgba(249,115,22,0.4)] flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-orange-600 dark:text-amber-300" />
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D8F3B0]/25 via-[#B5E48C]/25 to-[#A3D977]/25 border border-[#B5E48C]/35 shadow-[0_0_16px_-4px_rgba(181,228,140,0.4)] flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
             </div>
             <div>
               <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white">
@@ -506,7 +506,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onNavigate('chatbot')}
-            className="btn-huly-glass px-3.5 py-2 rounded-xl text-xs font-semibold text-orange-600 dark:text-amber-300 inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-center"
+            className="btn-huly-glass px-3.5 py-2 rounded-xl text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-center"
           >
             <MessageSquareText className="w-3.5 h-3.5" />
             <span>Ask AI Coach</span>
@@ -515,8 +515,8 @@ export function DashboardView({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* 1. Daily Summary */}
-          <div className="p-4 rounded-xl bg-orange-500/[0.08] dark:bg-gradient-to-br dark:from-orange-500/12 dark:to-amber-500/[0.06] border border-orange-400/25 flex flex-col justify-between gap-2 transition-colors hover:border-orange-400/45">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-orange-600 dark:text-amber-300">
+          <div className="p-4 rounded-xl bg-[#B5E48C]/[0.08] dark:bg-gradient-to-br dark:from-[#B5E48C]/15 dark:to-[#A3D977]/[0.06] border border-[#B5E48C]/30 flex flex-col justify-between gap-2 transition-colors hover:border-[#B5E48C]/45">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[#2E5813] dark:text-[#D8F3B0]">
               Daily Summary
             </div>
             <p className="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed">
@@ -552,7 +552,7 @@ export function DashboardView({
           </div>
 
           {/* 3. Fiber & Nutrient Gap Suggestion */}
-          <div className="p-4 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col justify-between gap-2 transition-colors hover:border-amber-400/35">
+          <div className="p-4 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col justify-between gap-2 transition-colors hover:border-[#B5E48C]/40">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                 Fiber &amp; Micronutrients
@@ -577,7 +577,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('deficiencies')}
-                className="text-[11px] font-semibold text-orange-600 dark:text-amber-400 hover:underline self-start"
+                className="text-[11px] font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:underline self-start"
               >
                 Inspect intake gaps →
               </button>
@@ -585,9 +585,9 @@ export function DashboardView({
           </div>
 
           {/* 4. Smart Meal Recommendation */}
-          <div className="p-4 rounded-xl bg-amber-500/[0.08] dark:bg-gradient-to-br dark:from-amber-500/12 dark:to-orange-500/[0.06] border border-amber-400/25 flex flex-col justify-between gap-2.5 transition-colors hover:border-amber-400/45">
+          <div className="p-4 rounded-xl bg-[#B5E48C]/[0.08] dark:bg-gradient-to-br dark:from-[#D8F3B0]/10 dark:to-[#B5E48C]/[0.06] border border-[#B5E48C]/30 flex flex-col justify-between gap-2.5 transition-colors hover:border-[#B5E48C]/45">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-300">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#2E5813] dark:text-[#D8F3B0]">
                 Smart Meal Pick
               </span>
               {topRecommendation && (
@@ -711,8 +711,8 @@ export function DashboardView({
             </div>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center py-10 text-center">
-              <div className="w-11 h-11 rounded-2xl bg-orange-500/12 border border-orange-400/25 flex items-center justify-center mb-3">
-                <Camera className="w-5 h-5 text-orange-500 dark:text-amber-300" />
+              <div className="w-11 h-11 rounded-2xl bg-[#B5E48C]/15 border border-[#B5E48C]/35 flex items-center justify-center mb-3">
+                <Camera className="w-5 h-5 text-[#2E5813] dark:text-[#B5E48C]" />
               </div>
               <p className="text-sm font-medium text-zinc-900 dark:text-zinc-200 mb-1">
                 No meals logged today yet
@@ -746,7 +746,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('deficiencies')}
-              className="text-xs font-semibold text-orange-600 dark:text-amber-400 hover:underline whitespace-nowrap"
+              className="text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:underline whitespace-nowrap"
             >
               All 8 RDA Targets
             </button>
@@ -804,7 +804,7 @@ export function DashboardView({
                 onClick={() => setTrendMode(opt.id)}
                 className={`relative px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                   trendMode === opt.id
-                    ? 'text-white'
+                    ? 'text-[#14200D]'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
@@ -812,7 +812,7 @@ export function DashboardView({
                   <motion.span
                     layoutId="trend-mode-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 shadow-[0_0_14px_-2px_rgba(249,115,22,0.65)]"
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_14px_-2px_rgba(181,228,140,0.6)]"
                   />
                 )}
                 <span className="relative z-10">{opt.label}</span>
@@ -826,9 +826,9 @@ export function DashboardView({
             <BarChart data={trendData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
               <defs>
                 <linearGradient id="hulyCalorieBar" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#FB923C" stopOpacity={0.98} />
-                  <stop offset="55%" stopColor="#F97316" stopOpacity={0.92} />
-                  <stop offset="100%" stopColor="#EA580C" stopOpacity={0.8} />
+                  <stop offset="0%" stopColor="#D8F3B0" stopOpacity={0.98} />
+                  <stop offset="55%" stopColor="#B5E48C" stopOpacity={0.92} />
+                  <stop offset="100%" stopColor="#A3D977" stopOpacity={0.8} />
                 </linearGradient>
                 <linearGradient id="hulyProteinBar" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#34D399" stopOpacity={0.95} />
@@ -902,7 +902,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('history')}
-              className="text-xs font-semibold text-orange-600 dark:text-amber-400 hover:underline whitespace-nowrap self-start sm:self-center"
+              className="text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:underline whitespace-nowrap self-start sm:self-center"
             >
               Open Full History
             </button>
@@ -918,7 +918,7 @@ export function DashboardView({
                     onClick={() => setMealFilter(tab)}
                     className={`relative px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                       mealFilter === tab
-                        ? 'text-white'
+                        ? 'text-[#14200D]'
                         : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                     }`}
                   >
@@ -926,7 +926,7 @@ export function DashboardView({
                       <motion.span
                         layoutId="dashboard-meal-filter"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 shadow-[0_0_12px_-2px_rgba(249,115,22,0.65)]"
+                        className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_12px_-2px_rgba(181,228,140,0.6)]"
                       />
                     )}
                     <span className="relative z-10">{tab}</span>
@@ -941,7 +941,7 @@ export function DashboardView({
                   value={logSearch}
                   onChange={(e) => setLogSearch(e.target.value)}
                   placeholder="Filter logged items..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.09] text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-orange-500"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.09] text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/20"
                 />
               </div>
             </div>
@@ -996,7 +996,7 @@ export function DashboardView({
                   {filteredTodayEntries.map((entry) => (
                     <tr
                       key={entry.id}
-                      className="hover:bg-orange-500/[0.04] dark:hover:bg-white/[0.03] transition-colors"
+                      className="hover:bg-[#B5E48C]/[0.06] dark:hover:bg-white/[0.03] transition-colors"
                     >
                       <td className="py-3.5 px-6">
                         <div className="font-medium text-zinc-900 dark:text-zinc-100">

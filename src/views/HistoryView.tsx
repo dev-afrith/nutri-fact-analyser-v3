@@ -88,7 +88,7 @@ export function HistoryView({
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-xs font-mono text-[#27272A] dark:text-zinc-200 bg-white dark:bg-white/[0.04] focus:outline-none focus:border-orange-500"
+                className="px-3 py-1.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-xs font-mono text-[#27272A] dark:text-zinc-200 bg-white dark:bg-white/[0.04] focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/20"
               />
             </div>
           </div>
@@ -108,15 +108,15 @@ export function HistoryView({
                 onClick={() => setSelectedDate(iso)}
                 className={`relative px-3 py-2.5 rounded-xl border text-left transition-all ${
                   isSelected
-                    ? 'border-orange-500/60 text-orange-600 dark:text-amber-300'
-                    : 'bg-[#FAFAF9] dark:bg-white/[0.02] border-[#E4E4E7] dark:border-white/[0.07] text-[#27272A] dark:text-zinc-300 hover:bg-zinc-100/80 dark:hover:bg-white/[0.05] hover:border-orange-400/30'
+                    ? 'border-[#B5E48C]/70 text-[#2E5813] dark:text-[#D8F3B0]'
+                    : 'bg-[#FAFAF9] dark:bg-white/[0.02] border-[#E4E4E7] dark:border-white/[0.07] text-[#27272A] dark:text-zinc-300 hover:bg-zinc-100/80 dark:hover:bg-white/[0.05] hover:border-[#B5E48C]/40'
                 }`}
               >
                 {isSelected && (
                   <motion.div
                     layoutId="historyActiveDate"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-xl bg-gradient-to-br from-orange-500/15 to-amber-500/15 dark:from-orange-500/20 dark:to-amber-500/15 shadow-[0_0_20px_-6px_rgba(249,115,22,0.4)] pointer-events-none"
+                    className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#D8F3B0]/20 to-[#B5E48C]/20 dark:from-[#B5E48C]/20 dark:to-[#A3D977]/15 shadow-[0_0_20px_-6px_rgba(181,228,140,0.4)] pointer-events-none"
                   />
                 )}
                 <div className="relative text-xs font-semibold truncate">{formatDateLabel(iso)}</div>
@@ -180,7 +180,7 @@ export function HistoryView({
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Filter entries on this date..."
-          className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-xs text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all"
+          className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-xs text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/20 transition-all"
         />
       </div>
 
@@ -213,7 +213,7 @@ export function HistoryView({
                   <span className="font-display font-semibold text-sm text-[#18181B] dark:text-white">
                     {meal}
                   </span>
-                  <span className="font-mono text-xs font-semibold text-orange-600 dark:text-amber-300 tabular-nums">
+                  <span className="font-mono text-xs font-semibold text-[#2E5813] dark:text-[#D8F3B0] tabular-nums">
                     {mealKcal} kcal
                   </span>
                 </div>

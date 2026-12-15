@@ -59,8 +59,8 @@ export function parseMarkdownBlocks(rawText: string): MarkdownBlock[] {
       continue;
     }
 
-    // List item (* or - or numbered like 1.)
-    const listMatch = line.match(/^(\*|-|•|\d+\.)\s+(.+)$/);
+    // List item (* or - or numbered like 1. or bullet •)
+    const listMatch = line.match(/^[\s\t]*(\*|-|•|\d+[.)])\s+(.+)$/);
     if (listMatch) {
       currentList.push(listMatch[2]);
       continue;
@@ -72,6 +72,8 @@ export function parseMarkdownBlocks(rawText: string): MarkdownBlock[] {
       blocks.push({ type: 'heading', content: line.slice(4).trim() });
     } else if (line.startsWith('## ')) {
       blocks.push({ type: 'heading', content: line.slice(3).trim() });
+    } else if (line.startsWith('# ')) {
+      blocks.push({ type: 'heading', content: line.slice(2).trim() });
     } else {
       blocks.push({ type: 'paragraph', content: line });
     }
@@ -112,7 +114,7 @@ export function FormattedMessage({ text, isUser = false }: FormattedMessageProps
                 >
                   <span
                     aria-hidden="true"
-                    className="w-1.5 h-1.5 rounded-full bg-amber-400 dark:bg-amber-300 mt-2 shrink-0 shadow-[0_0_6px_rgba(251,191,36,0.6)]"
+                    className="w-1.5 h-1.5 rounded-full bg-[#B5E48C] mt-2 shrink-0 shadow-[0_0_6px_rgba(181,228,140,0.8)]"
                   />
                   <div className="flex-1 min-w-0">
                     {renderInlineMarkdown(item)}

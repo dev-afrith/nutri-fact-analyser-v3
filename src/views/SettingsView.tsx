@@ -120,7 +120,7 @@ export function SettingsView({
                 required
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/25"
               />
             </div>
 
@@ -134,7 +134,7 @@ export function SettingsView({
                 max={110}
                 value={draft.age}
                 onChange={(e) => setDraft({ ...draft, age: Number(e.target.value) || 0 })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-white focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/25"
               />
             </div>
 
@@ -145,7 +145,7 @@ export function SettingsView({
               <select
                 value={draft.gender}
                 onChange={(e) => setDraft({ ...draft, gender: e.target.value as Gender })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-[#B5E48C]"
               >
                 <option value="male">Male</option>
                 <option value="female">Female</option>
@@ -163,7 +163,7 @@ export function SettingsView({
                 max={240}
                 value={draft.heightCm}
                 onChange={(e) => setDraft({ ...draft, heightCm: Number(e.target.value) || 0 })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-white focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/25"
               />
             </div>
 
@@ -177,7 +177,7 @@ export function SettingsView({
                 max={250}
                 value={draft.weightKg}
                 onChange={(e) => setDraft({ ...draft, weightKg: Number(e.target.value) || 0 })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-white focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/25"
               />
             </div>
 
@@ -190,7 +190,7 @@ export function SettingsView({
                 onChange={(e) =>
                   setDraft({ ...draft, activityLevel: e.target.value as ActivityLevel })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-[#B5E48C]"
               >
                 <option value="sedentary">Sedentary</option>
                 <option value="lightly_active">Lightly Active</option>
@@ -207,7 +207,7 @@ export function SettingsView({
               <select
                 value={draft.fitnessGoal}
                 onChange={(e) => setDraft({ ...draft, fitnessGoal: e.target.value as FitnessGoal })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-[#B5E48C]"
               >
                 <option value="Weight Loss">Weight Loss</option>
                 <option value="Muscle Gain">Muscle Gain</option>
@@ -225,7 +225,7 @@ export function SettingsView({
                 onChange={(e) =>
                   setDraft({ ...draft, dietaryPreference: e.target.value as DietaryPreference })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-[#B5E48C]"
               >
                 <option value="Vegetarian">Vegetarian</option>
                 <option value="Vegan">Vegan</option>
@@ -251,7 +251,7 @@ export function SettingsView({
             </div>
             <div>
               <div className="text-[#71717A] dark:text-zinc-400">Daily Target</div>
-              <div className="font-mono font-bold text-orange-600 dark:text-amber-300 mt-0.5">
+              <div className="font-mono font-bold text-[#2E5813] dark:text-[#B5E48C] mt-0.5">
                 <AnimatedNumber value={liveTargets.calories} suffix=" kcal" />
               </div>
             </div>
@@ -296,11 +296,11 @@ export function SettingsView({
                 onClick={() => setTheme('light')}
                 className={`p-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
                   theme === 'light'
-                    ? 'bg-orange-500/12 border-orange-500 text-orange-700 shadow-[0_0_16px_-6px_rgba(249,115,22,0.45)]'
+                    ? 'bg-[#B5E48C]/20 border-[#B5E48C] text-[#14200D] shadow-[0_0_16px_-6px_rgba(181,228,140,0.45)]'
                     : 'bg-white dark:bg-white/[0.03] border-[#E4E4E7] dark:border-white/[0.08] text-[#27272A] dark:text-zinc-300 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06]'
                 }`}
               >
-                <Sun className="w-4 h-4" />
+                <Sun className="w-4 h-4 text-[#2E5813]" />
                 <span>Light Mode</span>
               </button>
               <button
@@ -308,11 +308,11 @@ export function SettingsView({
                 onClick={() => setTheme('dark')}
                 className={`p-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
                   theme === 'dark'
-                    ? 'bg-orange-500/20 border-orange-400/70 text-amber-200 shadow-[0_0_20px_-6px_rgba(249,115,22,0.55)]'
+                    ? 'bg-[#B5E48C]/20 border-[#B5E48C]/70 text-[#14200D] dark:text-[#D8F3B0] shadow-[0_0_20px_-6px_rgba(181,228,140,0.45)]'
                     : 'bg-white dark:bg-white/[0.03] border-[#E4E4E7] dark:border-white/[0.08] text-[#27272A] dark:text-zinc-300 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06]'
                 }`}
               >
-                <Moon className="w-4 h-4" />
+                <Moon className="w-4 h-4 text-[#B5E48C]" />
                 <span>Dark Mode</span>
               </button>
             </div>
@@ -342,15 +342,15 @@ export function SettingsView({
                 onClick={handleExportJson}
                 className="btn-huly-glass w-full px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2"
               >
-                <Download className="w-4 h-4 text-amber-400" />
+                <Download className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
                 <span>Export Nutrition History (JSON)</span>
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmAction('demo')}
-                className="btn-huly-glass w-full px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border-orange-500/25 text-orange-600 dark:text-amber-300"
+                className="btn-huly-glass w-full px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border-[#B5E48C]/30 text-[#2E5813] dark:text-[#B5E48C]"
               >
-                <UserCheck className="w-4 h-4 text-orange-500 dark:text-amber-400" />
+                <UserCheck className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
                 <span>Reset / Load Demo Profile</span>
               </button>
               <button

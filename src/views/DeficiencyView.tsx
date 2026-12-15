@@ -84,7 +84,7 @@ export function DeficiencyView({
                 onClick={() => setTimeframe(opt.id)}
                 className={`relative px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                   timeframe === opt.id
-                    ? 'text-white'
+                    ? 'text-[#14200D]'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
@@ -92,7 +92,7 @@ export function DeficiencyView({
                   <motion.span
                     layoutId="gap-timeframe-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 shadow-[0_0_12px_-2px_rgba(249,115,22,0.7)]"
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_12px_-2px_rgba(181,228,140,0.65)]"
                   />
                 )}
                 <span className="relative z-10">{opt.label}</span>

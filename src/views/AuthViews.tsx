@@ -97,7 +97,7 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
             className="btn-huly-glass p-2 rounded-xl"
             aria-label="Toggle theme"
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-[#B5E48C]" /> : <Moon className="w-4 h-4" />}
           </button>
         </div>
       </header>
@@ -108,14 +108,14 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="hidden lg:flex lg:col-span-6 flex-col justify-between rounded-2xl overflow-hidden border border-[#E4E4E7] dark:border-white/[0.1] bg-[#0B0D16] relative min-h-[560px] shadow-[0_24px_60px_-20px_rgba(249,115,22,0.35)]"
+          className="hidden lg:flex lg:col-span-6 flex-col justify-between rounded-2xl overflow-hidden border border-[#E4E4E7] dark:border-white/[0.1] bg-[#0B0D16] relative min-h-[560px] shadow-[0_24px_60px_-20px_rgba(181,228,140,0.35)]"
         >
           <ResilientImage
             src="/src/assets/images/nutrition_bowls_feature_1797217755922.jpg"
             alt="Nutrient-dense whole foods spread"
             className="absolute inset-0 w-full h-full object-cover opacity-45"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07080D] via-[#0B0E1A]/75 to-orange-950/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07080D] via-[#0B0E1A]/75 to-[#14200D]/40" />
 
           <div className="relative z-10 p-8 flex items-center">
             <BrandLogo size="md" inverted />
@@ -127,15 +127,15 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
             </h2>
             <ul className="space-y-2.5 text-sm text-zinc-200">
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#B5E48C] shrink-0" />
                 <span>Mifflin-St Jeor BMR/TDEE &amp; 8-nutrient RDA tracking</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#B5E48C] shrink-0" />
                 <span>AI Vision meal scanner &amp; allergen derivative detection</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#B5E48C] shrink-0" />
                 <span>USDA FoodData Central lookup with full local persistence</span>
               </li>
             </ul>
@@ -163,9 +163,9 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
             <button
               type="button"
               onClick={onLoadDemo}
-              className="btn-huly-glass w-full mb-6 py-2.5 px-4 rounded-xl border-orange-500/30 text-orange-600 dark:text-amber-300 text-sm font-semibold flex items-center justify-center gap-2"
+              className="btn-huly-glass w-full mb-6 py-2.5 px-4 rounded-xl border-[#B5E48C]/30 text-[#2E5813] dark:text-[#B5E48C] text-sm font-semibold flex items-center justify-center gap-2"
             >
-              <UserCheck className="w-4 h-4 text-orange-500 dark:text-amber-400" />
+              <UserCheck className="w-4 h-4 text-[#3E7419] dark:text-[#B5E48C]" />
               <span>Load Demo Profile (Instant Access)</span>
             </button>
 
@@ -199,7 +199,7 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border text-sm text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:ring-2 transition-colors ${
                     emailInvalid
                       ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500'
-                      : 'border-[#E4E4E7] dark:border-white/[0.1] focus:ring-orange-500/20 focus:border-orange-500'
+                      : 'border-[#E4E4E7] dark:border-white/[0.1] focus:ring-[#B5E48C]/20 focus:border-[#B5E48C]'
                   }`}
                 />
                 {emailInvalid && (
@@ -229,7 +229,7 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
                     className={`w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border text-sm text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:ring-2 transition-colors ${
                       passwordInvalid
                         ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500'
-                        : 'border-[#E4E4E7] dark:border-white/[0.1] focus:ring-orange-500/20 focus:border-orange-500'
+                        : 'border-[#E4E4E7] dark:border-white/[0.1] focus:ring-[#B5E48C]/20 focus:border-[#B5E48C]'
                     }`}
                   />
                   <button
@@ -268,7 +268,7 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
                     className={`w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border text-sm text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:ring-2 transition-colors ${
                       confirmInvalid
                         ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500'
-                        : 'border-[#E4E4E7] dark:border-white/[0.1] focus:ring-orange-500/20 focus:border-orange-500'
+                        : 'border-[#E4E4E7] dark:border-white/[0.1] focus:ring-[#B5E48C]/20 focus:border-[#B5E48C]'
                     }`}
                   />
                   {confirmInvalid && (
@@ -304,7 +304,7 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
                       setTouched({});
                       onNavigate('register');
                     }}
-                    className="font-semibold text-orange-600 dark:text-amber-400 hover:underline"
+                    className="font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:underline"
                   >
                     Create an account
                   </button>
@@ -319,7 +319,7 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
                       setTouched({});
                       onNavigate('login');
                     }}
-                    className="font-semibold text-orange-600 dark:text-amber-400 hover:underline"
+                    className="font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:underline"
                   >
                     Sign in
                   </button>

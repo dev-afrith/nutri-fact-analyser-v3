@@ -153,8 +153,8 @@ export function ChatbotView({
       <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-transparent">
         {messages.length === 0 && (
           <div className="text-center py-10 max-w-md mx-auto">
-            <div className="w-11 h-11 rounded-2xl bg-orange-500/15 border border-orange-400/30 shadow-[0_0_24px_-6px_rgba(249,115,22,0.4)] flex items-center justify-center mx-auto mb-3">
-              <Bot className="w-5 h-5 text-orange-500 dark:text-amber-300" />
+            <div className="w-11 h-11 rounded-2xl bg-[#B5E48C]/15 border border-[#B5E48C]/35 shadow-[0_0_24px_-6px_rgba(181,228,140,0.35)] flex items-center justify-center mx-auto mb-3">
+              <Bot className="w-5 h-5 text-[#2E5813] dark:text-[#B5E48C]" />
             </div>
             <div className="text-sm font-semibold text-zinc-900 dark:text-white mb-1">
               Ask about meals, portions, or intake gaps
@@ -178,8 +178,8 @@ export function ChatbotView({
               <div
                 className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                   isUser
-                    ? 'bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-white shadow-[0_0_16px_-4px_rgba(249,115,22,0.6)]'
-                    : 'bg-orange-500/12 border border-orange-400/25 text-orange-600 dark:text-amber-300'
+                    ? 'bg-gradient-to-br from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] text-[#14200D] shadow-[0_0_16px_-4px_rgba(181,228,140,0.5)]'
+                    : 'bg-[#B5E48C]/15 border border-[#B5E48C]/30 text-[#2E5813] dark:text-[#B5E48C]'
                 }`}
               >
                 {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
@@ -189,7 +189,7 @@ export function ChatbotView({
                 <div
                   className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                     isUser
-                      ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-orange-600 text-white shadow-[0_8px_22px_-8px_rgba(249,115,22,0.55)] whitespace-pre-wrap'
+                      ? 'bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] text-[#14200D] font-medium shadow-[0_4px_18px_-6px_rgba(181,228,140,0.45)] whitespace-pre-wrap'
                       : 'bg-zinc-50/90 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.08] text-zinc-800 dark:text-zinc-200 shadow-sm'
                   }`}
                 >
@@ -209,10 +209,10 @@ export function ChatbotView({
 
         {sending && (
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-400/30 flex items-center justify-center shrink-0">
-              <Bot className="w-4 h-4 text-amber-400" />
+            <div className="w-8 h-8 rounded-xl bg-[#B5E48C]/15 border border-[#B5E48C]/30 flex items-center justify-center shrink-0">
+              <Bot className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
             </div>
-            <div className="rounded-2xl px-4 py-3 bg-zinc-50/90 dark:bg-white/[0.04] border border-orange-400/25 text-xs text-zinc-600 dark:text-amber-200">
+            <div className="rounded-2xl px-4 py-3 bg-zinc-50/90 dark:bg-white/[0.04] border border-[#B5E48C]/25 text-xs text-zinc-600 dark:text-[#D8F3B0]">
               <HulyDotsLoader label="Analyzing your profile, allergies, and remaining macros..." />
             </div>
           </div>
@@ -249,7 +249,7 @@ export function ChatbotView({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask a personalized nutrition question..."
-            className="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#B5E48C]/35 focus:border-[#B5E48C]"
           />
           <button
             type="submit"

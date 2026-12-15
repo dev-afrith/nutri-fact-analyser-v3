@@ -72,7 +72,7 @@ export function RollingNumber({
     <span
       className={`font-mono tabular-nums transition-all duration-300 ${
         isAnimating && withGlow
-          ? 'text-orange-500 dark:text-amber-300 drop-shadow-[0_0_8px_rgba(253,186,116,0.6)]'
+          ? 'text-[#2E5813] dark:text-[#B5E48C] drop-shadow-[0_0_8px_rgba(181,228,140,0.65)]'
           : ''
       } ${className}`}
     >

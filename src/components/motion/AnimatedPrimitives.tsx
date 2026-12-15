@@ -199,9 +199,9 @@ export function HulyDotsLoader({ label, size = 'sm', className = '' }: HulyDotsL
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <span className="inline-flex items-center gap-1" aria-hidden="true">
-        <span className={`huly-dot rounded-full bg-orange-400 ${dotDim}`} />
-        <span className={`huly-dot rounded-full bg-amber-400 ${dotDim}`} />
-        <span className={`huly-dot rounded-full bg-orange-500 ${dotDim}`} />
+        <span className={`huly-dot rounded-full bg-[#B5E48C] ${dotDim}`} />
+        <span className={`huly-dot rounded-full bg-[#D8F3B0] ${dotDim}`} />
+        <span className={`huly-dot rounded-full bg-[#A3D977] ${dotDim}`} />
       </span>
       {label && <span>{label}</span>}
     </span>

@@ -163,7 +163,7 @@ export function AllergyView({ profile, onUpdateAllergies }: AllergyViewProps) {
                   className={`p-3 rounded-xl border text-left text-sm font-medium transition-all flex items-center justify-between active:scale-[0.98] ${
                     active
                       ? 'bg-red-50 dark:bg-red-500/15 border-red-300 dark:border-red-500/50 text-red-900 dark:text-red-200 shadow-[0_0_16px_-6px_rgba(239,68,68,0.45)]'
-                      : 'bg-white dark:bg-white/[0.03] border-[#E4E4E7] dark:border-white/[0.08] text-[#27272A] dark:text-zinc-300 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06] hover:border-orange-400/30'
+                      : 'bg-white dark:bg-white/[0.03] border-[#E4E4E7] dark:border-white/[0.08] text-[#27272A] dark:text-zinc-300 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06] hover:border-[#B5E48C]/40'
                   }`}
                 >
                   <span>{allergen}</span>
@@ -209,7 +209,7 @@ export function AllergyView({ profile, onUpdateAllergies }: AllergyViewProps) {
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
               placeholder="Add custom allergy (e.g. Sesame, Mustard)"
-              className="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-xs text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+              className="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-xs text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/25"
             />
             <button
               type="submit"
@@ -261,7 +261,7 @@ export function AllergyView({ profile, onUpdateAllergies }: AllergyViewProps) {
                 value={foodName}
                 onChange={(e) => setFoodName(e.target.value)}
                 placeholder="e.g. Protein Bar, Packaged Biscuit, Upma Mix"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/25"
               />
             </div>
 
@@ -274,7 +274,7 @@ export function AllergyView({ profile, onUpdateAllergies }: AllergyViewProps) {
                 value={ingredientsText}
                 onChange={(e) => setIngredientsText(e.target.value)}
                 placeholder="Paste ingredients verbatim, e.g. Whey protein concentrate, arachis oil, semolina, soy lecithin..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/25"
               />
             </div>
 
@@ -290,7 +290,7 @@ export function AllergyView({ profile, onUpdateAllergies }: AllergyViewProps) {
 
           {analyzing && (
             <div className="p-4 rounded-xl border border-[#E4E4E7] dark:border-white/[0.08] bg-[#FAFAF9] dark:bg-white/[0.02] space-y-2.5">
-              <div className="h-1 w-full rounded-full overflow-hidden bg-orange-500/15 mb-2">
+              <div className="h-1 w-full rounded-full overflow-hidden bg-[#B5E48C]/20 mb-2">
                 <div className="ai-scan-progress-bar h-full w-1/3 rounded-full" />
               </div>
               <SkeletonLine className="h-4 w-2/3" />

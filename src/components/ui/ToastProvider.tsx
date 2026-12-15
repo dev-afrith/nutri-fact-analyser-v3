@@ -95,7 +95,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                       item.onAction?.();
                       dismiss(item.id);
                     }}
-                    className="mt-2 text-xs font-semibold text-orange-600 dark:text-amber-400 hover:underline"
+                    className="mt-2 text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:underline"
                   >
                     {item.actionLabel}
                   </button>

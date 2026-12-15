@@ -155,7 +155,7 @@ export function ProfileSetupWizard({
           <button
             type="button"
             onClick={handleQuickFillDemo}
-            className="hidden sm:inline text-xs font-semibold text-orange-600 dark:text-amber-400 hover:underline whitespace-nowrap"
+            className="hidden sm:inline text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:underline whitespace-nowrap"
           >
             Quick-Fill Values
           </button>
@@ -164,7 +164,7 @@ export function ProfileSetupWizard({
             onClick={onLoadDemo}
             className="btn-huly-glass px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <UserCheck className="w-3.5 h-3.5 text-orange-500 dark:text-amber-400" />
+            <UserCheck className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
             <span>Load Demo Profile</span>
           </button>
         </div>
@@ -182,7 +182,7 @@ export function ProfileSetupWizard({
                   <div
                     className={`h-1.5 rounded-full transition-all duration-300 ${
                       completed || current
-                        ? 'bg-gradient-to-r from-amber-400 via-orange-500 to-orange-600 shadow-[0_0_12px_rgba(249,115,22,0.55)]'
+                        ? 'bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_12px_rgba(181,228,140,0.55)]'
                         : 'bg-[#E4E4E7] dark:bg-white/[0.08]'
                     }`}
                   />
@@ -190,9 +190,9 @@ export function ProfileSetupWizard({
                     <span
                       className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono shrink-0 ${
                         completed
-                          ? 'bg-gradient-to-br from-orange-500 to-amber-600 text-white'
+                          ? 'bg-gradient-to-br from-[#D8F3B0] to-[#B5E48C] text-[#14200D] font-bold'
                           : current
-                            ? 'bg-orange-500/15 dark:bg-orange-500/25 text-orange-600 dark:text-amber-300'
+                            ? 'bg-[#B5E48C]/20 dark:bg-[#B5E48C]/30 text-[#2E5813] dark:text-[#B5E48C]'
                             : 'bg-[#FAFAF9] dark:bg-white/[0.05] text-[#71717A]'
                       }`}
                     >
@@ -241,7 +241,7 @@ export function ProfileSetupWizard({
                       value={profile.name}
                       onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                       placeholder="e.g. Aarav Sharma"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm text-[#18181B] dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm text-[#18181B] dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#B5E48C]/25 focus:border-[#B5E48C]"
                     />
                   </div>
 
@@ -256,7 +256,7 @@ export function ProfileSetupWizard({
                         max={110}
                         value={profile.age}
                         onChange={(e) => setProfile({ ...profile, age: Number(e.target.value) || 0 })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#B5E48C]/25 focus:border-[#B5E48C]"
                       />
                     </div>
                     <div>
@@ -271,7 +271,7 @@ export function ProfileSetupWizard({
                             onClick={() => setProfile({ ...profile, gender: g })}
                             className={`py-2.5 rounded-xl border text-xs font-semibold capitalize transition-all ${
                               profile.gender === g
-                                ? 'bg-orange-500/15 border-orange-500 text-orange-700 dark:text-amber-200 shadow-[0_0_14px_-4px_rgba(249,115,22,0.45)]'
+                                ? 'bg-[#B5E48C]/20 border-[#B5E48C] text-[#14200D] dark:text-[#D8F3B0] shadow-[0_0_14px_-4px_rgba(181,228,140,0.45)]'
                                 : 'bg-white dark:bg-white/[0.03] border-[#E4E4E7] dark:border-white/[0.08] text-[#52525B] dark:text-zinc-300 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06]'
                             }`}
                           >
@@ -295,7 +295,7 @@ export function ProfileSetupWizard({
                         onChange={(e) =>
                           setProfile({ ...profile, heightCm: Number(e.target.value) || 0 })
                         }
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#B5E48C]/25 focus:border-[#B5E48C]"
                       />
                     </div>
                     <div>
@@ -310,7 +310,7 @@ export function ProfileSetupWizard({
                         onChange={(e) =>
                           setProfile({ ...profile, weightKg: Number(e.target.value) || 0 })
                         }
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#B5E48C]/25 focus:border-[#B5E48C]"
                       />
                     </div>
                   </div>
@@ -342,7 +342,7 @@ export function ProfileSetupWizard({
                             onClick={() => setProfile({ ...profile, fitnessGoal: goal.value })}
                             className={`p-3.5 rounded-xl border text-left transition-all ${
                               active
-                                ? 'bg-orange-500/15 border-orange-500 shadow-[0_0_16px_-6px_rgba(249,115,22,0.4)]'
+                                ? 'bg-[#B5E48C]/20 border-[#B5E48C] shadow-[0_0_16px_-6px_rgba(181,228,140,0.4)]'
                                 : 'bg-white dark:bg-white/[0.03] border-[#E4E4E7] dark:border-white/[0.08] hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06]'
                             }`}
                           >
@@ -372,7 +372,7 @@ export function ProfileSetupWizard({
                             onClick={() => setProfile({ ...profile, activityLevel: opt.value })}
                             className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition-all ${
                               active
-                                ? 'bg-orange-500/15 border-orange-500 shadow-[0_0_16px_-6px_rgba(249,115,22,0.4)]'
+                                ? 'bg-[#B5E48C]/20 border-[#B5E48C] shadow-[0_0_16px_-6px_rgba(181,228,140,0.4)]'
                                 : 'bg-white dark:bg-white/[0.03] border-[#E4E4E7] dark:border-white/[0.08] hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06]'
                             }`}
                           >
@@ -384,7 +384,7 @@ export function ProfileSetupWizard({
                                 {opt.desc}
                               </div>
                             </div>
-                            {active && <Check className="w-4 h-4 text-orange-500 dark:text-amber-400 shrink-0" />}
+                            {active && <Check className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C] shrink-0" />}
                           </button>
                         );
                       })}
@@ -416,7 +416,7 @@ export function ProfileSetupWizard({
                           onClick={() => setProfile({ ...profile, dietaryPreference: diet })}
                           className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all whitespace-nowrap ${
                             profile.dietaryPreference === diet
-                              ? 'bg-orange-500/15 border-orange-500 text-orange-700 dark:text-amber-200 shadow-[0_0_14px_-4px_rgba(249,115,22,0.4)]'
+                              ? 'bg-[#B5E48C]/20 border-[#B5E48C] text-[#14200D] dark:text-[#D8F3B0] shadow-[0_0_14px_-4px_rgba(181,228,140,0.4)]'
                               : 'bg-white dark:bg-white/[0.03] border-[#E4E4E7] dark:border-white/[0.08] text-[#27272A] dark:text-zinc-300 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06]'
                           }`}
                         >
@@ -473,7 +473,7 @@ export function ProfileSetupWizard({
                           }
                         }}
                         placeholder="Add custom allergy (e.g. Sesame, Mustard)"
-                        className="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-xs text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-orange-500"
+                        className="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-xs text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-[#B5E48C]"
                       />
                       <button
                         type="button"
@@ -500,7 +500,7 @@ export function ProfileSetupWizard({
                             onClick={() => togglePreference(pref)}
                             className={`px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${
                               active
-                                ? 'bg-orange-500/15 border-orange-500 text-orange-700 dark:text-amber-200'
+                                ? 'bg-[#B5E48C]/20 border-[#B5E48C] text-[#14200D] dark:text-[#D8F3B0]'
                                 : 'bg-white dark:bg-white/[0.03] border-[#E4E4E7] dark:border-white/[0.08] text-[#52525B] dark:text-zinc-300 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06]'
                             }`}
                           >
@@ -543,12 +543,12 @@ export function ProfileSetupWizard({
                         BMR {previewTargets.bmr}
                       </div>
                     </div>
-                    <div className="p-4 rounded-xl bg-gradient-to-br from-amber-500/15 to-orange-500/15 border border-orange-500/35">
-                      <div className="text-xs font-medium text-orange-600 dark:text-amber-300">Daily Target</div>
+                    <div className="p-4 rounded-xl bg-gradient-to-br from-[#D8F3B0]/20 to-[#B5E48C]/20 border border-[#B5E48C]/40">
+                      <div className="text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C]">Daily Target</div>
                       <div className="font-mono text-xl font-bold text-[#18181B] dark:text-white tabular-nums mt-1">
                         <AnimatedNumber value={previewTargets.calories} />
                       </div>
-                      <div className="text-xs text-orange-600 dark:text-amber-300 mt-0.5">kcal / day</div>
+                      <div className="text-xs text-[#2E5813] dark:text-[#B5E48C] mt-0.5">kcal / day</div>
                     </div>
                     <div className="p-4 rounded-xl bg-[#FAFAF9] dark:bg-white/[0.03] border border-[#E4E4E7] dark:border-white/[0.08]">
                       <div className="text-xs text-[#71717A] dark:text-zinc-400">Hydration</div>

@@ -87,7 +87,7 @@ export function RecommendationsView({
           <div className="flex flex-wrap items-center gap-6 tabular-nums">
             <div>
               <div className="text-xs text-zinc-500 dark:text-zinc-400">Remaining Calories</div>
-              <div className="font-mono text-lg font-bold text-orange-600 dark:text-amber-400">
+              <div className="font-mono text-lg font-bold text-[#2E5813] dark:text-[#B5E48C]">
                 <AnimatedNumber value={remainingCalories} suffix=" kcal" />
               </div>
             </div>
@@ -122,7 +122,7 @@ export function RecommendationsView({
                 onClick={() => setFilter(tab.id)}
                 className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                   filter === tab.id
-                    ? 'text-white'
+                    ? 'text-[#14200D]'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
@@ -130,7 +130,7 @@ export function RecommendationsView({
                   <motion.span
                     layoutId="recs-filter-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 shadow-[0_0_12px_-2px_rgba(249,115,22,0.65)]"
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_12px_-2px_rgba(181,228,140,0.6)]"
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>
@@ -146,7 +146,7 @@ export function RecommendationsView({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search recommendations..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-orange-500"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-[#B5E48C]"
               />
             </div>
 

@@ -123,13 +123,13 @@ export function WeeklyReportModal({
             animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
             exit={{ opacity: 0, scale: 0.96, y: 8, filter: 'blur(4px)' }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-2xl rounded-2xl bg-white dark:bg-[#0D101B]/95 backdrop-blur-xl border border-[#E4E4E7] dark:border-white/[0.1] shadow-[0_24px_72px_-16px_rgba(249,115,22,0.35)] overflow-hidden my-auto"
+            className="relative z-10 w-full max-w-2xl rounded-2xl bg-white dark:bg-[#0D101B]/95 backdrop-blur-xl border border-[#E4E4E7] dark:border-white/[0.1] shadow-[0_24px_72px_-16px_rgba(181,228,140,0.3)] overflow-hidden my-auto"
           >
             {/* Header */}
             <div className="px-6 py-4 border-b border-[#E4E4E7] dark:border-white/[0.08] flex items-center justify-between gap-4 bg-[#FAFAF9] dark:bg-white/[0.03]">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-400/30 flex items-center justify-center shrink-0">
-                  <Stethoscope className="w-5 h-5 text-orange-500 dark:text-amber-300" />
+                <div className="w-10 h-10 rounded-xl bg-[#B5E48C]/15 border border-[#B5E48C]/35 flex items-center justify-center shrink-0">
+                  <Stethoscope className="w-5 h-5 text-[#2E5813] dark:text-[#B5E48C]" />
                 </div>
                 <div className="min-w-0">
                   <h2
@@ -173,7 +173,7 @@ export function WeeklyReportModal({
                       onClick={() => setDays(d)}
                       className={`relative px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                         days === d
-                          ? 'text-white'
+                          ? 'text-[#14200D]'
                           : 'text-[#52525B] dark:text-zinc-400 hover:text-[#18181B] dark:hover:text-white'
                       }`}
                     >
@@ -181,7 +181,7 @@ export function WeeklyReportModal({
                         <motion.div
                           layoutId="weeklyReportDaysPill"
                           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 shadow-[0_0_16px_-4px_rgba(249,115,22,0.65)]"
+                          className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_16px_-4px_rgba(181,228,140,0.6)]"
                         />
                       )}
                       <span className="relative">Last {d} Days</span>
@@ -235,7 +235,7 @@ export function WeeklyReportModal({
               {/* Included Sections Checklist */}
               <div className="rounded-xl border border-[#E4E4E7] dark:border-white/[0.08] p-4 space-y-2.5 bg-white dark:bg-white/[0.02]">
                 <div className="text-xs font-semibold text-[#18181B] dark:text-zinc-200 flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-orange-500 dark:text-amber-400" />
+                  <FileText className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
                   <span>Included in Your Clinical PDF</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#52525B] dark:text-zinc-400">
@@ -265,7 +265,7 @@ export function WeeklyReportModal({
                     type="checkbox"
                     checked={includeMealLog}
                     onChange={(e) => setIncludeMealLog(e.target.checked)}
-                    className="mt-0.5 rounded border-[#E4E4E7] dark:border-zinc-700 accent-orange-500"
+                    className="mt-0.5 rounded border-[#E4E4E7] dark:border-zinc-700 accent-[#B5E48C]"
                   />
                   <span className="text-xs text-[#52525B] dark:text-zinc-300">
                     <strong className="font-semibold text-[#18181B] dark:text-white">
@@ -280,7 +280,7 @@ export function WeeklyReportModal({
                     type="checkbox"
                     checked={includeAllergenFlags}
                     onChange={(e) => setIncludeAllergenFlags(e.target.checked)}
-                    className="mt-0.5 rounded border-[#E4E4E7] dark:border-zinc-700 accent-orange-500"
+                    className="mt-0.5 rounded border-[#E4E4E7] dark:border-zinc-700 accent-[#B5E48C]"
                   />
                   <span className="text-xs text-[#52525B] dark:text-zinc-300">
                     <strong className="font-semibold text-[#18181B] dark:text-white">
@@ -306,7 +306,7 @@ export function WeeklyReportModal({
                   value={clinicalNotes}
                   onChange={(e) => setClinicalNotes(e.target.value)}
                   placeholder="e.g., Asking about plant-based iron absorption, afternoon energy dips, or workout protein timing..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-xs text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-xs text-[#18181B] dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/20 resize-none"
                 />
               </div>
 

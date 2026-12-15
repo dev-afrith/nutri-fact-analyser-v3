@@ -123,7 +123,7 @@ export function SmartReplacementView({
                   setGrams(found.servings[0]?.grams || 100);
                 }
               }}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-orange-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-[#B5E48C]"
             >
               {!foodPool.some((f) => f.id === selectedFood.id) && (
                 <option value={selectedFood.id}>{selectedFood.name} (Scanned)</option>
@@ -146,7 +146,7 @@ export function SmartReplacementView({
               max={1500}
               value={grams}
               onChange={(e) => setGrams(Math.max(10, Number(e.target.value) || 0))}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-[#E4E4E7] dark:border-white/[0.1] text-sm font-mono tabular-nums text-[#18181B] dark:text-white focus:outline-none focus:border-[#B5E48C] focus:ring-2 focus:ring-[#B5E48C]/25"
             />
           </div>
 
@@ -157,7 +157,7 @@ export function SmartReplacementView({
             <select
               value={mealType}
               onChange={(e) => setMealType(e.target.value as MealType)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-orange-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] text-sm bg-white dark:bg-[#0E0C10] text-[#18181B] dark:text-zinc-100 focus:outline-none focus:border-[#B5E48C]"
             >
               <option value="Breakfast">Breakfast</option>
               <option value="Lunch">Lunch</option>
@@ -197,7 +197,7 @@ export function SmartReplacementView({
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E4E4E7] dark:border-white/[0.08]">
               <div>
-                <div className="text-xs font-semibold text-orange-600 dark:text-amber-300">
+                <div className="text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C]">
                   Smart Swap Option 0{idx + 1}
                   {option.triggersResolved.length > 0 && (
                     <span className="font-normal text-[#71717A] dark:text-zinc-400">
@@ -257,14 +257,14 @@ export function SmartReplacementView({
               </div>
 
               <div className="lg:col-span-1 flex justify-center">
-                <div className="w-8 h-8 rounded-full bg-orange-500/15 border border-orange-400/35 shadow-[0_0_16px_-4px_rgba(249,115,22,0.4)] flex items-center justify-center text-orange-500 dark:text-amber-300">
+                <div className="w-8 h-8 rounded-full bg-[#B5E48C]/20 border border-[#B5E48C]/40 shadow-[0_0_16px_-4px_rgba(181,228,140,0.4)] flex items-center justify-center text-[#2E5813] dark:text-[#B5E48C]">
                   <ArrowRight className="w-4 h-4 rotate-90 lg:rotate-0" />
                 </div>
               </div>
 
               {/* Recommended Alternative Column */}
-              <div className="lg:col-span-5 p-4 rounded-xl bg-gradient-to-br from-amber-500/[0.08] via-orange-500/[0.05] to-amber-600/[0.08] border border-orange-500/30">
-                <div className="text-[11px] font-medium text-orange-600 dark:text-amber-300 mb-1">
+              <div className="lg:col-span-5 p-4 rounded-xl bg-gradient-to-br from-[#D8F3B0]/15 via-[#B5E48C]/10 to-[#A3D977]/15 border border-[#B5E48C]/35">
+                <div className="text-[11px] font-medium text-[#2E5813] dark:text-[#B5E48C] mb-1">
                   Recommended Alternative ({option.servingLabel})
                 </div>
                 <div className="font-display font-semibold text-sm text-[#18181B] dark:text-white mb-3">

@@ -14,9 +14,9 @@ export function ResilientImage({ src, alt, className = '', fallbackTitle }: Resi
   if (failed || !src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-orange-500/[0.07] dark:bg-white/[0.03] text-[#71717A] dark:text-zinc-400 p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#B5E48C]/15 dark:bg-white/[0.03] text-[#71717A] dark:text-zinc-400 p-6 text-center ${className}`}
       >
-        <Utensils className="w-8 h-8 text-orange-500/80 dark:text-amber-400/80 mb-2" />
+        <Utensils className="w-8 h-8 text-[#2E5813] dark:text-[#B5E48C] mb-2" />
         <span className="text-sm font-medium text-[#52525B] dark:text-zinc-300">
           {fallbackTitle || alt}
         </span>

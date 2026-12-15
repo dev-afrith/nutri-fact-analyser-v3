@@ -311,7 +311,7 @@ export function ScannerView({
                 onClick={() => setScanMode(mode)}
                 className={`relative px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
                   active
-                    ? 'text-white'
+                    ? 'text-[#14200D]'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
@@ -319,7 +319,7 @@ export function ScannerView({
                   <motion.span
                     layoutId="scanner-mode-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 shadow-[0_0_16px_-2px_rgba(249,115,22,0.65)]"
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_16px_-2px_rgba(181,228,140,0.6)]"
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -359,14 +359,14 @@ export function ScannerView({
 
             {webcamActive ? (
               <div className="space-y-3">
-                <div className="relative rounded-2xl overflow-hidden bg-black aspect-[4/3] border border-orange-500/35 shadow-[0_0_32px_-8px_rgba(249,115,22,0.45)]">
+                <div className="relative rounded-2xl overflow-hidden bg-black aspect-[4/3] border border-[#B5E48C]/35 shadow-[0_0_32px_-8px_rgba(181,228,140,0.45)]">
                   <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
                   {/* Live Viewfinder HUD Corners */}
                   <div className="pointer-events-none absolute inset-4">
-                    <span className="ai-scan-corner absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-orange-400 rounded-tl-lg" />
-                    <span className="ai-scan-corner absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-orange-400 rounded-tr-lg" />
-                    <span className="ai-scan-corner absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-orange-400 rounded-bl-lg" />
-                    <span className="ai-scan-corner absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-orange-400 rounded-br-lg" />
+                    <span className="ai-scan-corner absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-[#B5E48C] rounded-tl-lg" />
+                    <span className="ai-scan-corner absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-[#B5E48C] rounded-tr-lg" />
+                    <span className="ai-scan-corner absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-[#B5E48C] rounded-bl-lg" />
+                    <span className="ai-scan-corner absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-[#B5E48C] rounded-br-lg" />
                   </div>
                 </div>
                 <div className="flex gap-2">
@@ -436,27 +436,27 @@ export function ScannerView({
                     <div className="pointer-events-none absolute inset-3">
                       <span
                         className={`absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 rounded-tl-lg transition-colors ${
-                          loading ? 'ai-scan-corner border-amber-300' : 'border-orange-400/75'
+                          loading ? 'ai-scan-corner border-[#D8F3B0]' : 'border-[#B5E48C]/75'
                         }`}
                       />
                       <span
                         className={`absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 rounded-tr-lg transition-colors ${
-                          loading ? 'ai-scan-corner border-amber-300' : 'border-orange-400/75'
+                          loading ? 'ai-scan-corner border-[#D8F3B0]' : 'border-[#B5E48C]/75'
                         }`}
                       />
                       <span
                         className={`absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 rounded-bl-lg transition-colors ${
-                          loading ? 'ai-scan-corner border-orange-400' : 'border-amber-500/75'
+                          loading ? 'ai-scan-corner border-[#B5E48C]' : 'border-[#A3D977]/75'
                         }`}
                       />
                       <span
                         className={`absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 rounded-br-lg transition-colors ${
-                          loading ? 'ai-scan-corner border-orange-400' : 'border-amber-500/75'
+                          loading ? 'ai-scan-corner border-[#B5E48C]' : 'border-[#A3D977]/75'
                         }`}
                       />
                     </div>
 
-                    {/* Moving Warm Orange Scanning Laser Beam */}
+                    {/* Moving Pistachio Green Scanning Laser Beam */}
                     {loading && (
                       <div
                         aria-hidden="true"
@@ -467,11 +467,11 @@ export function ScannerView({
                           className="absolute inset-0"
                           style={{
                             background:
-                              'linear-gradient(180deg, rgba(249,115,22,0) 0%, rgba(245,158,11,0.28) 42%, rgba(249,115,22,0.5) 50%, rgba(234,88,12,0.18) 65%, rgba(234,88,12,0) 100%)',
+                              'linear-gradient(180deg, rgba(181,228,140,0) 0%, rgba(216,243,176,0.28) 42%, rgba(181,228,140,0.5) 50%, rgba(163,217,119,0.18) 65%, rgba(163,217,119,0) 100%)',
                           }}
                         />
                         {/* Razor-Sharp Glowing Laser Line */}
-                        <div className="absolute top-1/2 inset-x-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_16px_3px_rgba(249,115,22,0.95),0_0_28px_6px_rgba(245,158,11,0.8)]" />
+                        <div className="absolute top-1/2 inset-x-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_16px_3px_rgba(181,228,140,0.95),0_0_28px_6px_rgba(216,243,176,0.8)]" />
                       </div>
                     )}
 
@@ -481,7 +481,7 @@ export function ScannerView({
                         <span
                           key={idx}
                           aria-hidden="true"
-                          className="huly-particle pointer-events-none absolute w-1.5 h-1.5 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(245,158,11,1)]"
+                          className="huly-particle pointer-events-none absolute w-1.5 h-1.5 rounded-full bg-[#D8F3B0] shadow-[0_0_10px_rgba(181,228,140,1)]"
                           style={
                             {
                               left: p.left,
@@ -501,17 +501,17 @@ export function ScannerView({
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: 8 }}
-                          className="absolute inset-x-3 bottom-3 rounded-xl bg-[#0E0C10]/85 backdrop-blur-md border border-orange-400/35 px-3.5 py-2.5 shadow-[0_8px_28px_rgba(0,0,0,0.65)]"
+                          className="absolute inset-x-3 bottom-3 rounded-xl bg-[#0E0C10]/85 backdrop-blur-md border border-[#B5E48C]/35 px-3.5 py-2.5 shadow-[0_8px_28px_rgba(0,0,0,0.65)]"
                         >
-                          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-amber-100">
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#D8F3B0]">
                             <span className="inline-flex items-center gap-1.5">
-                              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                              <Sparkles className="w-3.5 h-3.5 text-[#B5E48C]" />
                               <span>AI Vision Scanning</span>
                             </span>
                             <HulyDotsLoader size="sm" />
                           </div>
                           <div className="mt-2 w-full h-1 rounded-full bg-white/10 overflow-hidden relative">
-                            <div className="ai-scan-progress-bar absolute inset-y-0 w-2/5 rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-orange-600" />
+                            <div className="ai-scan-progress-bar absolute inset-y-0 w-2/5 rounded-full bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977]" />
                           </div>
                         </motion.div>
                       )}
@@ -561,12 +561,12 @@ export function ScannerView({
                 onDrop={handleDrop}
                 className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all duration-200 ${
                   dragActive
-                    ? 'border-orange-400 bg-orange-500/10 shadow-[0_0_32px_-8px_rgba(249,115,22,0.45)]'
-                    : 'border-zinc-300/80 dark:border-white/[0.12] bg-zinc-50/70 dark:bg-white/[0.02] hover:border-orange-400/50'
+                    ? 'border-[#B5E48C] bg-[#B5E48C]/15 shadow-[0_0_32px_-8px_rgba(181,228,140,0.45)]'
+                    : 'border-zinc-300/80 dark:border-white/[0.12] bg-zinc-50/70 dark:bg-white/[0.02] hover:border-[#B5E48C]/50'
                 }`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/20 via-orange-500/20 to-amber-600/20 border border-orange-400/30 shadow-[0_0_24px_-6px_rgba(249,115,22,0.4)] flex items-center justify-center mx-auto mb-3.5">
-                  <Camera className="w-5 h-5 text-orange-600 dark:text-amber-300" />
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#D8F3B0]/25 via-[#B5E48C]/25 to-[#A3D977]/25 border border-[#B5E48C]/35 shadow-[0_0_24px_-6px_rgba(181,228,140,0.4)] flex items-center justify-center mx-auto mb-3.5">
+                  <Camera className="w-5 h-5 text-[#2E5813] dark:text-[#B5E48C]" />
                 </div>
                 <div className="text-sm font-semibold text-zinc-900 dark:text-white mb-1">
                   Drop a {scanMode === 'label' ? 'packaged label' : 'meal photo'} or capture live
@@ -589,7 +589,7 @@ export function ScannerView({
                     onClick={startWebcam}
                     className="btn-huly-glass py-2.5 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                   >
-                    <Video className="w-3.5 h-3.5 text-orange-500 dark:text-amber-400" />
+                    <Video className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
                     <span>Live Webcam</span>
                   </button>
                 </div>
@@ -606,7 +606,7 @@ export function ScannerView({
                   <button
                     type="button"
                     onClick={loadSampleThaliPhoto}
-                    className="text-orange-600 dark:text-amber-300 font-semibold hover:underline"
+                    className="text-[#2E5813] dark:text-[#B5E48C] font-semibold hover:underline"
                   >
                     Try Sample Thali Photo
                   </button>
@@ -643,8 +643,8 @@ export function ScannerView({
                 exit={{ opacity: 0, y: -6 }}
                 className="py-16 flex flex-col items-center justify-center text-center max-w-md mx-auto"
               >
-                <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.09] flex items-center justify-center mb-3.5">
-                  <ImageIcon className="w-5 h-5 text-orange-500 dark:text-amber-400" />
+                <div className="w-12 h-12 rounded-2xl bg-[#B5E48C]/15 border border-[#B5E48C]/35 flex items-center justify-center mb-3.5">
+                  <ImageIcon className="w-5 h-5 text-[#2E5813] dark:text-[#B5E48C]" />
                 </div>
                 <div className="text-sm font-semibold text-zinc-900 dark:text-white mb-1.5">
                   Ready for structured nutrition extraction
@@ -668,7 +668,7 @@ export function ScannerView({
                   <div>
                     <div className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">
                       {scanResult.scanType === 'label' ? 'Nutrition Label Scan' : 'Meal Photo Recognition'} · Confidence{' '}
-                      <span className="font-mono font-semibold text-orange-600 dark:text-amber-300 tabular-nums">
+                      <span className="font-mono font-semibold text-[#2E5813] dark:text-[#D8F3B0] tabular-nums">
                         {Math.round(scanResult.confidenceScore)}%
                       </span>
                     </div>
@@ -729,7 +729,7 @@ export function ScannerView({
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: idx * 0.06, duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                        className="p-4 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.03] hover:border-orange-400/35 transition-colors space-y-3"
+                        className="p-4 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.03] hover:border-[#B5E48C]/40 transition-colors space-y-3"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-end gap-3">
                           <div className="flex-1">
@@ -740,7 +740,7 @@ export function ScannerView({
                               type="text"
                               value={item.name}
                               onChange={(e) => updateItemField(item.id, 'name', e.target.value)}
-                              className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm font-medium text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500"
+                              className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm font-medium text-zinc-900 dark:text-white focus:outline-none focus:border-[#B5E48C]"
                             />
                           </div>
                           <div className="w-full sm:w-32">
@@ -755,7 +755,7 @@ export function ScannerView({
                               onChange={(e) =>
                                 updateItemField(item.id, 'estimatedGrams', Number(e.target.value) || 0)
                               }
-                              className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm font-mono tabular-nums text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500"
+                              className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm font-mono tabular-nums text-zinc-900 dark:text-white focus:outline-none focus:border-[#B5E48C]"
                             />
                           </div>
                           <button
@@ -769,8 +769,8 @@ export function ScannerView({
                         </div>
 
                         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs tabular-nums">
-                          <div className="bg-orange-500/10 rounded-lg border border-orange-400/25 p-2">
-                            <div className="text-orange-600 dark:text-amber-300 text-[11px]">Calories</div>
+                          <div className="bg-[#B5E48C]/15 rounded-lg border border-[#B5E48C]/35 p-2">
+                            <div className="text-[#2E5813] dark:text-[#D8F3B0] text-[11px]">Calories</div>
                             <div className="font-mono font-semibold text-zinc-900 dark:text-white">
                               <RollingNumber value={kcal} suffix=" kcal" />
                             </div>
@@ -838,7 +838,7 @@ export function ScannerView({
                             <button
                               type="button"
                               onClick={() => onInspectReplacement(foodObj, grams || 100)}
-                              className="font-semibold text-orange-600 dark:text-amber-300 hover:underline inline-flex items-center gap-1"
+                              className="font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:underline inline-flex items-center gap-1"
                             >
                               <ArrowLeftRight className="w-3.5 h-3.5" />
                               <span>View Safe Alternatives</span>

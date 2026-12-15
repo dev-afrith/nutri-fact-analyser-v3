@@ -120,10 +120,10 @@ export function CommandPalette({
             animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
             exit={{ opacity: 0, scale: 0.97, y: -6, filter: 'blur(4px)' }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-xl rounded-2xl bg-white dark:bg-[#121014]/95 backdrop-blur-xl border border-[#E4E4E7] dark:border-white/[0.1] shadow-[0_24px_72px_-16px_rgba(249,115,22,0.35)] overflow-hidden"
+            className="relative z-10 w-full max-w-xl rounded-2xl bg-white dark:bg-[#121014]/95 backdrop-blur-xl border border-[#E4E4E7] dark:border-white/[0.1] shadow-[0_24px_72px_-16px_rgba(181,228,140,0.25)] overflow-hidden"
           >
             <div className="px-4 py-3.5 border-b border-[#E4E4E7] dark:border-white/[0.08] flex items-center gap-3">
-              <Search className="w-4 h-4 text-orange-500 dark:text-amber-400 shrink-0" />
+              <Search className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C] shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -159,10 +159,10 @@ export function CommandPalette({
                             onNavigate(item.view);
                             onClose();
                           }}
-                          className="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left hover:bg-orange-500/[0.08] dark:hover:bg-white/[0.06] transition-colors group"
+                          className="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left hover:bg-[#B5E48C]/15 dark:hover:bg-white/[0.06] transition-colors group"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <Icon className="w-4 h-4 text-[#71717A] dark:text-zinc-400 group-hover:text-orange-500 dark:group-hover:text-amber-400 transition-colors shrink-0" />
+                            <Icon className="w-4 h-4 text-[#71717A] dark:text-zinc-400 group-hover:text-[#2E5813] dark:group-hover:text-[#B5E48C] transition-colors shrink-0" />
                             <span className="text-sm font-medium text-[#27272A] dark:text-zinc-100 truncate">
                               {item.label}
                             </span>
@@ -194,7 +194,7 @@ export function CommandPalette({
                             onQuickLogFood(food);
                             onClose();
                           }}
-                          className="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left hover:bg-orange-500/10 dark:hover:bg-orange-500/15 transition-colors group"
+                          className="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left hover:bg-[#B5E48C]/15 dark:hover:bg-[#B5E48C]/10 transition-colors group"
                         >
                           <div className="min-w-0">
                             <div className="text-sm font-medium text-[#27272A] dark:text-zinc-100 truncate">
@@ -204,7 +204,7 @@ export function CommandPalette({
                               {serving.label} · <span className="font-mono tabular-nums">{kcal} kcal</span>
                             </div>
                           </div>
-                          <span className="text-xs font-semibold text-orange-600 dark:text-amber-400 inline-flex items-center gap-1 shrink-0">
+                          <span className="text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] inline-flex items-center gap-1 shrink-0">
                             <Plus className="w-3.5 h-3.5" />
                             Log
                           </span>
@@ -222,10 +222,10 @@ export function CommandPalette({
                     onClose();
                     onOpenWeeklyReport();
                   }}
-                  className="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left hover:bg-orange-500/10 dark:hover:bg-orange-500/15 transition-colors"
+                  className="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left hover:bg-[#B5E48C]/15 dark:hover:bg-[#B5E48C]/10 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <FileText className="w-4 h-4 text-orange-500 dark:text-amber-400" />
+                    <FileText className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
                     <span className="text-sm font-medium text-[#27272A] dark:text-zinc-100">
                       Export Weekly Clinical Report (PDF)
                     </span>
@@ -242,9 +242,9 @@ export function CommandPalette({
                 >
                   <div className="flex items-center gap-3">
                     {theme === 'dark' ? (
-                      <Sun className="w-4 h-4 text-amber-400" />
+                      <Sun className="w-4 h-4 text-[#B5E48C]" />
                     ) : (
-                      <Moon className="w-4 h-4 text-[#52525B]" />
+                      <Moon className="w-4 h-4 text-[#2E5813]" />
                     )}
                     <span className="text-sm font-medium text-[#27272A] dark:text-zinc-100">
                       Switch to {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}

@@ -31,7 +31,7 @@ export function ScannerResultSkeleton() {
           <HulyDotsLoader
             size="md"
             label="AI Vision extracting dishes, weights & macros..."
-            className="text-xs font-semibold text-orange-600 dark:text-amber-300"
+            className="text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C]"
           />
           <SkeletonLine className="h-4 w-3/4" />
         </div>
@@ -39,7 +39,7 @@ export function ScannerResultSkeleton() {
 
       {/* Smooth glowing scan progress bar */}
       <div className="w-full h-1 rounded-full bg-zinc-200/80 dark:bg-white/[0.06] overflow-hidden relative">
-        <div className="ai-scan-progress-bar absolute inset-y-0 w-2/5 rounded-full bg-gradient-to-r from-transparent via-amber-400 to-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.85)]" />
+        <div className="ai-scan-progress-bar absolute inset-y-0 w-2/5 rounded-full bg-gradient-to-r from-transparent via-[#D8F3B0] to-[#B5E48C] shadow-[0_0_12px_rgba(181,228,140,0.85)]" />
       </div>
 
       {[0, 1].map((i) => (

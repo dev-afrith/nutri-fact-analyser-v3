@@ -187,7 +187,7 @@ export function CalculatorView({
                 }}
                 className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${
                   searchMode === mode
-                    ? 'text-white'
+                    ? 'text-[#14200D]'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
@@ -195,7 +195,7 @@ export function CalculatorView({
                   <motion.span
                     layoutId="calc-search-mode"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 shadow-[0_0_14px_-2px_rgba(249,115,22,0.65)]"
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_14px_-2px_rgba(181,228,140,0.65)]"
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -219,7 +219,7 @@ export function CalculatorView({
                   ? 'Enter UPC barcode (e.g. 8901262010016 or 0041900076627)...'
                   : 'Search foods (e.g. Dosa, Sambar, Paneer, Spinach, Grilled Chicken, Oats)...'
               }
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#B5E48C]/30 focus:border-[#B5E48C]"
             />
           </div>
           <button
@@ -308,14 +308,14 @@ export function CalculatorView({
                       onClick={() => handleSelectFood(food)}
                       className={`w-full text-left px-5 py-3.5 transition-colors flex items-start justify-between gap-3 ${
                         isSelected
-                          ? 'bg-orange-500/12 border-l-2 border-l-orange-500'
+                          ? 'bg-[#B5E48C]/15 border-l-2 border-l-[#B5E48C]'
                           : 'hover:bg-zinc-50 dark:hover:bg-white/[0.03]'
                       }`}
                     >
                       <div className="min-w-0">
                         <div
                           className={`text-sm font-semibold truncate ${
-                            isSelected ? 'text-orange-700 dark:text-amber-300' : 'text-zinc-900 dark:text-zinc-100'
+                            isSelected ? 'text-[#2E5813] dark:text-[#B5E48C]' : 'text-zinc-900 dark:text-zinc-100'
                           }`}
                         >
                           {food.name}
@@ -377,7 +377,7 @@ export function CalculatorView({
                     )}
                   </div>
                   {loadingDetail && (
-                    <HulyDotsLoader label="Loading USDA profile" className="text-xs text-amber-400" />
+                    <HulyDotsLoader label="Loading USDA profile" className="text-xs text-[#2E5813] dark:text-[#B5E48C]" />
                   )}
                 </div>
 
@@ -399,7 +399,7 @@ export function CalculatorView({
                           }}
                           className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
                             active
-                              ? 'bg-orange-500/15 border-orange-400/50 text-orange-700 dark:text-amber-300 shadow-[0_0_14px_-4px_rgba(249,115,22,0.4)]'
+                              ? 'bg-[#B5E48C]/20 border-[#B5E48C]/50 text-[#2E5813] dark:text-[#B5E48C] shadow-[0_0_14px_-4px_rgba(181,228,140,0.4)]'
                               : 'btn-huly-glass'
                           }`}
                         >
@@ -423,7 +423,7 @@ export function CalculatorView({
                           setGrams(Math.max(0, Number(e.target.value) || 0));
                           setServingLabel('Custom weight');
                         }}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm font-mono tabular-nums text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0E0C10] border border-zinc-200 dark:border-white/[0.1] text-sm font-mono tabular-nums text-zinc-900 dark:text-white focus:outline-none focus:border-[#B5E48C]"
                       />
                     </div>
                     <div>
@@ -446,12 +446,12 @@ export function CalculatorView({
 
                 {/* Animated Macro Summary Row */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 tabular-nums">
-                  <div className="p-3.5 rounded-xl bg-orange-500/12 border border-orange-400/30">
-                    <div className="text-xs text-orange-600 dark:text-amber-300">Calories</div>
+                  <div className="p-3.5 rounded-xl bg-[#B5E48C]/15 border border-[#B5E48C]/35">
+                    <div className="text-xs text-[#2E5813] dark:text-[#B5E48C]">Calories</div>
                     <div className="font-mono text-xl font-bold text-zinc-900 dark:text-white mt-0.5">
                       <AnimatedNumber value={Math.round((selectedFood.nutrientsPer100g.calories * grams) / 100)} />
                     </div>
-                    <div className="text-[11px] text-orange-600 dark:text-amber-300">kcal</div>
+                    <div className="text-[11px] text-[#2E5813] dark:text-[#B5E48C]">kcal</div>
                   </div>
                   <div className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07]">
                     <div className="text-xs text-zinc-500 dark:text-zinc-400">Protein</div>
@@ -608,7 +608,7 @@ export function CalculatorView({
                     <button
                       type="button"
                       onClick={() => onInspectReplacement(selectedFood, grams || 100)}
-                      className="text-xs font-semibold text-orange-600 dark:text-amber-300 hover:underline whitespace-nowrap"
+                      className="text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:underline whitespace-nowrap"
                     >
                       All Swaps
                     </button>
