@@ -163,9 +163,9 @@ export function CalculatorView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Search Bar & Mode Controls */}
-      <div className="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div className="saas-card rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display font-bold text-lg text-zinc-900 dark:text-white">
@@ -277,9 +277,9 @@ export function CalculatorView({
       </div>
 
       {/* Results List + Detail Inspector Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-5 saas-card saas-card-static rounded-2xl overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/75 dark:bg-white/[0.02] flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          <div className="px-4 py-2.5 border-b border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/75 dark:bg-white/[0.02] flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
             <span>Matching Foods ({results.length})</span>
             <span>Per 100g</span>
           </div>
@@ -287,7 +287,7 @@ export function CalculatorView({
           {searching ? (
             <FoodListSkeleton rows={6} />
           ) : (
-            <div className="divide-y divide-zinc-200/60 dark:divide-white/[0.06] max-h-[620px] overflow-y-auto">
+            <div className="divide-y divide-zinc-200/60 dark:divide-white/[0.06] max-h-[520px] overflow-y-auto">
               {results.length === 0 ? (
                 <div className="p-10 text-center space-y-2">
                   <div className="text-sm font-medium text-zinc-900 dark:text-zinc-200">
@@ -352,14 +352,14 @@ export function CalculatorView({
         </div>
 
         {/* Right Nutrition Facts Inspector */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 space-y-4">
           {!selectedFood || !allergenEval ? (
-            <div className="saas-card rounded-2xl p-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
+            <div className="saas-card rounded-2xl p-10 text-center text-sm text-zinc-500 dark:text-zinc-400">
               Select a food item on the left to inspect its full nutrition facts and log a portion.
             </div>
           ) : (
             <>
-              <div className="saas-card rounded-2xl p-6 space-y-5">
+              <div className="saas-card rounded-2xl p-4 sm:p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-zinc-200/80 dark:border-white/[0.08]">
                   <div>
                     <div className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090C" />
+    <title>Offline — NutriFact Analyzer</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="stylesheet" href="/pwa-offline.css" />
+  </head>
+  <body>
+    <main class="offline-shell">
+      <section class="offline-card" aria-labelledby="offline-title">
+        <div class="brand-badge">
+          <img src="/icon.svg" alt="NutriFact Analyzer" width="44" height="44" />
+        </div>
+        <h1 id="offline-title">You are offline</h1>
+        <p class="subtitle">
+          NutriFact Analyzer cannot reach the network right now. Your saved daily meals, hydration logs, and nutrition targets remain stored locally on this device.
+        </p>
+        <div class="status-row">
+          <span>Connection status:</span>
+          <strong id="network-status">Waiting for signal</strong>
+        </div>
+        <div class="actions">
+          <button type="button" id="retry-btn" class="btn-primary">
+            Retry &amp; Open App
+          </button>
+          <a href="/" class="btn-secondary">Return Home</a>
+        </div>
+      </section>
+    </main>
+    <script src="/pwa-helper.js" defer></script>
+  </body>
+</html>

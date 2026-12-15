@@ -6,6 +6,7 @@ import {
   Calculator,
   Camera,
   CheckCircle2,
+  ChevronDown,
   Droplets,
   FileText,
   Flame,
@@ -51,6 +52,7 @@ import {
 } from '../types/nutrition';
 import { getPastIsoDates } from '../services/storageService';
 import { round1 } from '../services/nutritionEngine';
+import { sliceVisibleEntries } from '../utils/logUtils';
 
 interface DashboardViewProps {
   profile: UserProfile;
@@ -99,6 +101,7 @@ export function DashboardView({
   const [trendMode, setTrendMode] = useState<'both' | 'calories' | 'protein'>('both');
   const [mealFilter, setMealFilter] = useState<'All' | MealType>('All');
   const [logSearch, setLogSearch] = useState('');
+  const [showAllTodayLogs, setShowAllTodayLogs] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<LoggedFoodEntry | null>(null);
 
   const isDark = theme === 'dark';
@@ -176,10 +179,10 @@ export function DashboardView({
     { label: 'Carbohydrates', val: todayTotals.carbsG, target: targets.carbsG, unit: 'g', gradient: 'bg-gradient-to-r from-sky-400 to-blue-500' },
     { label: 'Healthy Fats', val: todayTotals.fatG, target: targets.fatG, unit: 'g', gradient: 'bg-gradient-to-r from-amber-400 to-orange-400' },
     { label: 'Dietary Fiber', val: todayTotals.fiberG, target: targets.fiberG, unit: 'g', gradient: 'bg-gradient-to-r from-emerald-400 to-cyan-400' },
-    { label: 'Iron', val: todayTotals.ironMg, target: targets.rda.ironMg, unit: 'mg', gradient: 'bg-gradient-to-r from-orange-400 to-amber-500' },
-    { label: 'Calcium', val: todayTotals.calciumMg, target: targets.rda.calciumMg, unit: 'mg', gradient: 'bg-gradient-to-r from-amber-400 to-orange-500' },
-    { label: 'Vitamin C', val: todayTotals.vitaminCMg, target: targets.rda.vitaminCMg, unit: 'mg', gradient: 'bg-gradient-to-r from-orange-500 to-amber-400' },
-    { label: 'Potassium', val: todayTotals.potassiumMg, target: targets.rda.potassiumMg, unit: 'mg', gradient: 'bg-gradient-to-r from-amber-500 to-orange-600' },
+    { label: 'Iron', val: todayTotals.ironMg, target: targets.rda.ironMg, unit: 'mg', gradient: 'bg-gradient-to-r from-[#B5E48C] to-[#7CCB4B]' },
+    { label: 'Calcium', val: todayTotals.calciumMg, target: targets.rda.calciumMg, unit: 'mg', gradient: 'bg-gradient-to-r from-[#D8F3B0] to-[#A3D977]' },
+    { label: 'Vitamin C', val: todayTotals.vitaminCMg, target: targets.rda.vitaminCMg, unit: 'mg', gradient: 'bg-gradient-to-r from-[#B5E48C] to-emerald-400' },
+    { label: 'Potassium', val: todayTotals.potassiumMg, target: targets.rda.potassiumMg, unit: 'mg', gradient: 'bg-gradient-to-r from-[#A3D977] to-teal-400' },
   ];
 
   const filteredTodayEntries = todayEntries.filter((e) => {
@@ -189,6 +192,12 @@ export function DashboardView({
       e.foodName.toLowerCase().includes(logSearch.trim().toLowerCase());
     return matchesMeal && matchesSearch;
   });
+
+  const {
+    visibleEntries: visibleTodayEntries,
+    hasOverflow: hasMoreTodayEntries,
+    hiddenCount: hiddenTodayCount,
+  } = sliceVisibleEntries(filteredTodayEntries, showAllTodayLogs);
 
   const handleWater = (delta: number) => {
     onAdjustWater(delta);
@@ -220,72 +229,52 @@ export function DashboardView({
   const fiberStatusOk = fiberRemainingG <= 3;
 
   return (
-    <div className="space-y-6">
-      {/* Primary Scan Meal CTA (Desktop only; on mobile, scan is exclusively in the bottom dock) */}
-      <div className="hidden sm:flex justify-center pt-1 pb-0.5">
-        <button
-          type="button"
-          onClick={() => onNavigate('scanner')}
-          className="btn-huly-primary group w-full max-w-[300px] sm:w-auto sm:min-w-[244px] px-6 sm:px-8 py-3.5 rounded-2xl text-[15px] font-semibold tracking-tight inline-flex items-center justify-center gap-3 whitespace-nowrap"
-        >
-          <span className="w-8 h-8 rounded-xl bg-white/18 border border-white/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-[-3deg]">
-            <Camera className="w-[18px] h-[18px] text-white" />
-          </span>
-          <span>Scan Meal</span>
-        </button>
-      </div>
-
-      {/* Greeting Header & User Preference Chips */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <div>
-            <h2 className="font-display font-bold text-2xl sm:text-[28px] text-zinc-900 dark:text-white tracking-tight">
-              Good day,{' '}
-              <span className="bg-gradient-to-r from-[#2E5813] via-[#4A851C] to-[#2E5813] dark:from-[#D8F3B0] dark:via-[#B5E48C] dark:to-[#A3D977] bg-clip-text text-transparent">
-                {profile.name.split(' ')[0]}
-              </span>
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-              Personalized daily intelligence aligned with your metabolism and dietary profile.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <span className="px-2.5 py-1 rounded-lg bg-[#B5E48C]/15 border border-[#B5E48C]/35 text-[#2E5813] dark:text-[#D8F3B0] text-xs font-semibold">
+    <div className="space-y-4">
+      {/* Compact Greeting Header & Quick Actions */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="font-display font-bold text-xl sm:text-2xl text-zinc-900 dark:text-white tracking-tight">
+            Good day,{' '}
+            <span className="bg-gradient-to-r from-[#2E5813] via-[#4A851C] to-[#2E5813] dark:from-[#D8F3B0] dark:via-[#B5E48C] dark:to-[#A3D977] bg-clip-text text-transparent">
+              {profile.name.split(' ')[0]}
+            </span>
+          </h2>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+            <span className="font-semibold text-[#2E5813] dark:text-[#D8F3B0]">
               {profile.fitnessGoal}
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/75 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.08] text-zinc-800 dark:text-zinc-200 text-xs font-medium">
-              {profile.dietaryPreference}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/75 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300 text-xs font-mono tabular-nums">
+            <span aria-hidden="true">·</span>
+            <span>{profile.dietaryPreference}</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono">
               BMI {targets.bmi} ({targets.bmiCategory})
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/75 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300 text-xs font-mono tabular-nums">
-              TDEE {targets.tdee} kcal
-            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono">TDEE {targets.tdee} kcal</span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onOpenWeeklyReport}
-            className="btn-huly-glass px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="btn-huly-glass px-3 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <FileText className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
+            <FileText className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
             <span>Weekly PDF</span>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('calculator')}
-            className="btn-huly-glass px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="btn-huly-glass px-3 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Calculator className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
+            <Calculator className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
             <span>Lookup Food</span>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('recommendations')}
-            className="btn-huly-primary px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="btn-huly-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <span>Personalized Picks</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -294,78 +283,82 @@ export function DashboardView({
       </div>
 
       {/* Primary Row: Animated Calorie Overview Ring + Hydration Ring */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Calorie Overview Card */}
-        <div className="lg:col-span-8 saas-card rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white">
+        <div className="lg:col-span-8 saas-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h3 className="font-display font-semibold text-sm sm:text-base text-zinc-900 dark:text-white">
                 Calorie Overview
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Daily energy budget calibrated to your {profile.fitnessGoal.toLowerCase()} target
+                Calibrated to your {profile.fitnessGoal.toLowerCase()} target
               </p>
             </div>
-            <span className="text-xs font-mono font-semibold text-[#2E5813] dark:text-[#D8F3B0] bg-[#B5E48C]/15 border border-[#B5E48C]/35 px-2.5 py-1 rounded-lg tabular-nums self-start sm:self-center">
+            <span className="text-xs font-mono font-semibold text-[#2E5813] dark:text-[#D8F3B0] tabular-nums shrink-0">
               <AnimatedNumber value={caloriePct} suffix="%" /> of daily target
             </span>
           </div>
 
-          <div className="flex flex-col md:flex-row items-center gap-5">
+          <div className="flex flex-col md:flex-row items-center gap-4 min-w-0">
             {/* Animated Gradient Circular Energy Ring */}
             <AnimatedCircularRing
               percentage={caloriePct}
-              size={124}
-              strokeWidth={10}
+              size={108}
+              strokeWidth={9}
               startColor={overCalories > 0 ? '#F43F5E' : '#B5E48C'}
-              endColor={overCalories > 0 ? '#EF4444' : '#A3D977'}
+              endColor={overCalories > 0 ? '#EF4444' : '#7CCB4B'}
             >
               <AnimatedNumber
                 value={caloriePct}
                 suffix="%"
-                className="font-mono text-2xl font-bold text-zinc-900 dark:text-white leading-none"
+                className="font-mono text-xl font-bold text-zinc-900 dark:text-white leading-none"
               />
               <span className="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mt-1">
                 {overCalories > 0 ? 'Over' : 'Goal'}
               </span>
             </AnimatedCircularRing>
 
-            <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="p-4 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07]">
-                <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-                  <span>Daily Target</span>
-                  <Target className="w-3.5 h-3.5 text-zinc-400" />
+            <div className="flex-1 w-full min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="min-w-0 overflow-hidden p-3.5 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07]">
+                <div className="flex items-center justify-between gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <span className="truncate">Daily Target</span>
+                  <Target className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                 </div>
-                <div className="font-mono text-2xl font-bold text-zinc-900 dark:text-white tabular-nums mt-1.5">
+                <div className="flex items-baseline flex-wrap gap-x-1 mt-1 font-mono text-lg xl:text-xl font-bold text-zinc-900 dark:text-white tabular-nums leading-tight">
                   <AnimatedNumber value={targets.calories} />
-                  <span className="text-xs font-sans font-normal text-zinc-500 ml-1">kcal</span>
+                  <span className="text-[11px] font-sans font-normal text-zinc-500 dark:text-zinc-400">
+                    kcal
+                  </span>
                 </div>
-                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums truncate">
                   BMR {targets.bmr} · TDEE {targets.tdee}
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07]">
-                <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-                  <span>Consumed Today</span>
-                  <Flame className="w-3.5 h-3.5 text-sky-400" />
+              <div className="min-w-0 overflow-hidden p-3.5 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07]">
+                <div className="flex items-center justify-between gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <span className="truncate">Consumed Today</span>
+                  <Flame className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                 </div>
-                <div className="font-mono text-2xl font-bold text-zinc-900 dark:text-white tabular-nums mt-1.5">
+                <div className="flex items-baseline flex-wrap gap-x-1 mt-1 font-mono text-lg xl:text-xl font-bold text-zinc-900 dark:text-white tabular-nums leading-tight">
                   <AnimatedNumber value={todayTotals.calories} />
-                  <span className="text-xs font-sans font-normal text-zinc-500 ml-1">kcal</span>
+                  <span className="text-[11px] font-sans font-normal text-zinc-500 dark:text-zinc-400">
+                    kcal
+                  </span>
                 </div>
-                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
-                  {todayEntries.length} logged {todayEntries.length === 1 ? 'entry' : 'entries'} · {todayTotals.fiberG}g fiber
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums truncate">
+                  {todayEntries.length} {todayEntries.length === 1 ? 'entry' : 'entries'} · {todayTotals.fiberG}g fiber
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#B5E48C]/[0.1] dark:bg-gradient-to-br dark:from-[#B5E48C]/15 dark:to-[#A3D977]/10 border border-[#B5E48C]/35">
-                <div className="flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-300">
-                  <span>{overCalories > 0 ? 'Over Budget' : 'Remaining'}</span>
-                  <Utensils className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
+              <div className="min-w-0 overflow-hidden p-3.5 rounded-xl bg-[#B5E48C]/[0.12] dark:bg-gradient-to-br dark:from-[#B5E48C]/15 dark:to-[#7CCB4B]/10 border border-[#B5E48C]/35">
+                <div className="flex items-center justify-between gap-1 text-[11px] text-zinc-600 dark:text-zinc-300">
+                  <span className="truncate">{overCalories > 0 ? 'Over Budget' : 'Remaining'}</span>
+                  <Utensils className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C] shrink-0" />
                 </div>
                 <div
-                  className={`font-mono text-2xl font-bold tabular-nums mt-1.5 ${
+                  className={`flex items-baseline flex-wrap gap-x-1 mt-1 font-mono text-lg xl:text-xl font-bold tabular-nums leading-tight ${
                     overCalories > 0
                       ? 'text-red-500 dark:text-red-400'
                       : 'text-[#2E5813] dark:text-[#D8F3B0]'
@@ -375,9 +368,11 @@ export function DashboardView({
                     value={overCalories > 0 ? overCalories : remainingCalories}
                     prefix={overCalories > 0 ? '-' : ''}
                   />
-                  <span className="text-xs font-sans font-normal text-zinc-500 dark:text-zinc-400 ml-1">kcal</span>
+                  <span className="text-[11px] font-sans font-normal text-zinc-500 dark:text-zinc-400">
+                    kcal
+                  </span>
                 </div>
-                <div className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1 tabular-nums">
+                <div className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1 tabular-nums truncate">
                   Protein left:{' '}
                   <AnimatedNumber
                     value={proteinRemainingG}
@@ -393,14 +388,14 @@ export function DashboardView({
           <div>
             <AnimatedProgressBar
               percentage={caloriePct}
-              heightClass="h-2.5"
+              heightClass="h-2"
               barClassName={
                 overCalories > 0
-                  ? 'bg-gradient-to-r from-rose-500 to-red-500 shadow-[0_0_12px_rgba(244,63,94,0.65)]'
-                  : 'bg-gradient-to-r from-[#38BDF8] via-[#6366F1] to-[#A855F7] shadow-[0_0_14px_rgba(99,102,241,0.65)]'
+                  ? 'bg-gradient-to-r from-rose-500 to-red-500 shadow-[0_0_12px_rgba(244,63,94,0.6)]'
+                  : 'bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#7CCB4B] shadow-[0_0_12px_rgba(181,228,140,0.5)]'
               }
             />
-            <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 mt-1.5 tabular-nums">
+            <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
               <span>0 kcal</span>
               <span>
                 <AnimatedNumber value={todayTotals.calories} /> / {targets.calories.toLocaleString()} kcal
@@ -410,37 +405,37 @@ export function DashboardView({
         </div>
 
         {/* Interactive Water Intake Tracker with Animated Ring */}
-        <div className="lg:col-span-4 saas-card rounded-2xl p-6 flex flex-col justify-between">
+        <div className="lg:col-span-4 saas-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white">
+                <h3 className="font-display font-semibold text-sm sm:text-base text-zinc-900 dark:text-white">
                   Hydration
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">Daily fluid intake goal</p>
               </div>
-              <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center shrink-0">
                 <Droplets className="w-4 h-4 text-sky-400" />
               </div>
             </div>
 
-            <div className="mt-5 flex items-center gap-4">
+            <div className="mt-3.5 flex items-center gap-3.5">
               <AnimatedCircularRing
                 percentage={waterPct}
-                size={84}
-                strokeWidth={7.5}
+                size={76}
+                strokeWidth={7}
                 startColor="#38BDF8"
                 endColor="#3B82F6"
               >
                 <AnimatedNumber
                   value={waterPct}
                   suffix="%"
-                  className="font-mono text-base font-bold text-zinc-900 dark:text-white"
+                  className="font-mono text-sm font-bold text-zinc-900 dark:text-white"
                 />
               </AnimatedCircularRing>
 
               <div className="min-w-0">
-                <div className="font-mono text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tabular-nums leading-tight">
+                <div className="font-mono text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tabular-nums leading-tight">
                   <AnimatedNumber value={todayTotals.waterMl} />
                 </div>
                 <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
@@ -449,28 +444,28 @@ export function DashboardView({
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <AnimatedProgressBar
                 percentage={waterPct}
-                heightClass="h-2"
-                barClassName="bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 shadow-[0_0_12px_rgba(56,189,248,0.6)]"
+                heightClass="h-1.5"
+                barClassName="bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500"
               />
             </div>
           </div>
 
-          <div className="mt-5 flex items-center gap-2">
+          <div className="mt-3.5 flex items-center gap-2">
             <button
               type="button"
               onClick={() => handleWater(-250)}
-              className="btn-huly-glass p-2 rounded-xl"
+              className="btn-huly-glass p-2 rounded-xl min-h-[38px]"
               aria-label="Subtract 250 ml water"
             >
-              <Minus className="w-4 h-4" />
+              <Minus className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => handleWater(250)}
-              className="flex-1 py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-[0.98] border border-sky-400/30 text-sky-700 dark:text-sky-300 text-xs font-semibold transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap shadow-[0_0_18px_-6px_rgba(56,189,248,0.45)]"
+              className="flex-1 py-1.5 px-3 min-h-[38px] rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-[0.98] border border-sky-400/30 text-sky-700 dark:text-sky-300 text-xs font-semibold transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>250 ml</span>
@@ -478,7 +473,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => handleWater(500)}
-              className="btn-huly-glass py-2 px-3 rounded-xl text-xs font-medium whitespace-nowrap"
+              className="btn-huly-glass py-1.5 px-3 min-h-[38px] rounded-xl text-xs font-medium whitespace-nowrap"
             >
               +500 ml
             </button>
@@ -486,19 +481,19 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* AI Nutrition Insights Section */}
-      <section className="saas-card rounded-2xl p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D8F3B0]/25 via-[#B5E48C]/25 to-[#A3D977]/25 border border-[#B5E48C]/35 shadow-[0_0_16px_-4px_rgba(181,228,140,0.4)] flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
+      {/* Compact AI Nutrition Insights Section */}
+      <section className="saas-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-[#B5E48C]/20 border border-[#B5E48C]/35 flex items-center justify-center shrink-0">
+              <Sparkles className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
             </div>
             <div>
-              <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white">
+              <h3 className="font-display font-semibold text-sm sm:text-base text-zinc-900 dark:text-white leading-tight">
                 AI Nutrition Insights
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Real-time guidance generated from your logged intake and RDA targets
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Real-time guidance calibrated to your intake and RDA targets
               </p>
             </div>
           </div>
@@ -506,28 +501,28 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onNavigate('chatbot')}
-            className="btn-huly-glass px-3.5 py-2 rounded-xl text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-center"
+            className="btn-huly-glass px-3 py-1.5 rounded-xl text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-center"
           >
             <MessageSquareText className="w-3.5 h-3.5" />
             <span>Ask AI Coach</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {/* 1. Daily Summary */}
-          <div className="p-4 rounded-xl bg-[#B5E48C]/[0.08] dark:bg-gradient-to-br dark:from-[#B5E48C]/15 dark:to-[#A3D977]/[0.06] border border-[#B5E48C]/30 flex flex-col justify-between gap-2 transition-colors hover:border-[#B5E48C]/45">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[#2E5813] dark:text-[#D8F3B0]">
+          <div className="p-3 rounded-xl bg-[#B5E48C]/[0.08] dark:bg-gradient-to-br dark:from-[#B5E48C]/12 dark:to-[#A3D977]/[0.05] border border-[#B5E48C]/30 flex flex-col justify-between gap-1.5">
+            <div className="text-[11px] font-semibold text-[#2E5813] dark:text-[#D8F3B0]">
               Daily Summary
             </div>
-            <p className="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed">
+            <p className="text-[11.5px] text-zinc-700 dark:text-zinc-200 leading-snug">
               {dailySummaryText}
             </p>
           </div>
 
           {/* 2. Protein Intake Alert */}
-          <div className="p-4 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col justify-between gap-2 transition-colors hover:border-emerald-400/35">
+          <div className="p-3 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col justify-between gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                 Protein Status
               </span>
               {proteinStatusOk ? (
@@ -538,39 +533,37 @@ export function DashboardView({
                 </span>
               )}
             </div>
-            <p className="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed">
+            <p className="text-[11.5px] text-zinc-700 dark:text-zinc-200 leading-snug">
               {proteinStatusOk ? (
-                <>
-                  Daily protein target reached ({todayTotals.proteinG}g / {targets.proteinG}g). Great job maintaining lean nutrition!
-                </>
+                <>Daily protein target reached ({todayTotals.proteinG}g / {targets.proteinG}g).</>
               ) : (
                 <>
-                  <strong className="font-mono text-zinc-900 dark:text-white">{proteinRemainingG}g</strong> protein remaining today ({todayTotals.proteinG}g of {targets.proteinG}g logged). Add a high-protein {profile.dietaryPreference.toLowerCase()} serving.
+                  <strong className="font-mono text-zinc-900 dark:text-white">{proteinRemainingG}g</strong> left ({todayTotals.proteinG}g / {targets.proteinG}g logged). Add a high-protein {profile.dietaryPreference.toLowerCase()} serving.
                 </>
               )}
             </p>
           </div>
 
           {/* 3. Fiber & Nutrient Gap Suggestion */}
-          <div className="p-4 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col justify-between gap-2 transition-colors hover:border-[#B5E48C]/40">
+          <div className="p-3 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col justify-between gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                 Fiber &amp; Micronutrients
               </span>
               {activeGaps.length > 0 && (
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
               )}
             </div>
-            <p className="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed">
+            <p className="text-[11.5px] text-zinc-700 dark:text-zinc-200 leading-snug">
               {fiberStatusOk ? (
-                <>Fiber intake is on target ({todayTotals.fiberG}g / {targets.fiberG}g). </>
+                <>Fiber on target ({todayTotals.fiberG}g / {targets.fiberG}g). </>
               ) : (
                 <>
-                  <strong className="font-mono text-zinc-900 dark:text-white">{fiberRemainingG}g</strong> more dietary fiber suggested today.{' '}
+                  <strong className="font-mono text-zinc-900 dark:text-white">{fiberRemainingG}g</strong> more fiber suggested.{' '}
                 </>
               )}
               {activeGaps.length > 0
-                ? `Watch intake gaps: ${activeGaps.slice(0, 3).map((g) => g.label).join(', ')}.`
+                ? `Watch gaps: ${activeGaps.slice(0, 3).map((g) => g.label).join(', ')}.`
                 : 'No major micronutrient gaps flagged.'}
             </p>
             {activeGaps.length > 0 && (
@@ -585,9 +578,9 @@ export function DashboardView({
           </div>
 
           {/* 4. Smart Meal Recommendation */}
-          <div className="p-4 rounded-xl bg-[#B5E48C]/[0.08] dark:bg-gradient-to-br dark:from-[#D8F3B0]/10 dark:to-[#B5E48C]/[0.06] border border-[#B5E48C]/30 flex flex-col justify-between gap-2.5 transition-colors hover:border-[#B5E48C]/45">
+          <div className="p-3 rounded-xl bg-[#B5E48C]/[0.08] dark:bg-gradient-to-br dark:from-[#D8F3B0]/10 dark:to-[#B5E48C]/[0.05] border border-[#B5E48C]/30 flex flex-col justify-between gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#2E5813] dark:text-[#D8F3B0]">
+              <span className="text-[11px] font-semibold text-[#2E5813] dark:text-[#D8F3B0]">
                 Smart Meal Pick
               </span>
               {topRecommendation && (
@@ -602,18 +595,18 @@ export function DashboardView({
                   <div className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
                     {topRecommendation.food.name}
                   </div>
-                  <div className="text-[11px] text-zinc-600 dark:text-zinc-300 mt-0.5 tabular-nums">
-                    {topRecommendation.servingLabel} · P {topRecommendation.proteinG}g · C {topRecommendation.carbsG}g · Fiber {topRecommendation.fiberG}g
+                  <div className="text-[11px] text-zinc-600 dark:text-zinc-300 mt-0.5 tabular-nums truncate">
+                    {topRecommendation.servingLabel} · P {topRecommendation.proteinG}g · C {topRecommendation.carbsG}g
                   </div>
                 </div>
-                <div className="flex items-center gap-2 pt-0.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleQuickLogRecommendation(topRecommendation)}
-                    className="btn-huly-primary px-2.5 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                    className="btn-huly-primary px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                   >
                     <Plus className="w-3 h-3" />
-                    <span>Log Serving</span>
+                    <span>Log</span>
                   </button>
                   <button
                     type="button"
@@ -625,7 +618,7 @@ export function DashboardView({
                 </div>
               </>
             ) : (
-              <p className="text-xs text-zinc-600 dark:text-zinc-300">
+              <p className="text-[11.5px] text-zinc-600 dark:text-zinc-300">
                 Explore personalized foods matched to your remaining macros.
               </p>
             )}
@@ -634,20 +627,20 @@ export function DashboardView({
       </section>
 
       {/* Charts Row: Animated Macronutrient Breakdown + Daily Nutrient Progress */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 saas-card rounded-2xl p-6 flex flex-col">
-          <div className="mb-3">
-            <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5 saas-card rounded-2xl p-4 sm:p-5 flex flex-col">
+          <div className="mb-2">
+            <h3 className="font-display font-semibold text-sm sm:text-base text-zinc-900 dark:text-white">
               Macronutrient Breakdown
             </h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Protein, Carbohydrates, and Healthy Fats against daily targets
+              Protein, Carbohydrates, and Healthy Fats against targets
             </p>
           </div>
 
           {hasMacroData ? (
-            <div className="flex-1 flex flex-col justify-between gap-4">
-              <div className="relative h-52 w-full">
+            <div className="flex-1 flex flex-col justify-between gap-3">
+              <div className="relative h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -656,8 +649,8 @@ export function DashboardView({
                       nameKey="label"
                       cx="50%"
                       cy="50%"
-                      innerRadius={62}
-                      outerRadius={86}
+                      innerRadius={52}
+                      outerRadius={74}
                       paddingAngle={3}
                       stroke="none"
                       animationDuration={750}
@@ -676,13 +669,13 @@ export function DashboardView({
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center tabular-nums">
                   <AnimatedNumber
                     value={todayTotals.calories}
-                    className="font-mono text-xl font-bold text-zinc-900 dark:text-white"
+                    className="font-mono text-lg font-bold text-zinc-900 dark:text-white"
                   />
                   <span className="text-[11px] text-zinc-500 dark:text-zinc-400">kcal logged</span>
                 </div>
               </div>
 
-              <div className="space-y-3 pt-3 border-t border-zinc-200/80 dark:border-white/[0.08] tabular-nums">
+              <div className="space-y-2 pt-2.5 border-t border-zinc-200/80 dark:border-white/[0.08] tabular-nums">
                 {macroChartData.map((m) => (
                   <div key={m.name} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
@@ -710,20 +703,20 @@ export function DashboardView({
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center py-10 text-center">
-              <div className="w-11 h-11 rounded-2xl bg-[#B5E48C]/15 border border-[#B5E48C]/35 flex items-center justify-center mb-3">
-                <Camera className="w-5 h-5 text-[#2E5813] dark:text-[#B5E48C]" />
+            <div className="flex-1 flex flex-col items-center justify-center py-8 text-center">
+              <div className="w-10 h-10 rounded-xl bg-[#B5E48C]/15 border border-[#B5E48C]/35 flex items-center justify-center mb-2.5">
+                <Camera className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C]" />
               </div>
               <p className="text-sm font-medium text-zinc-900 dark:text-zinc-200 mb-1">
                 No meals logged today yet
               </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4 max-w-[220px]">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-3 max-w-[220px]">
                 Scan a meal photo or look up a food to see your macro split.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('scanner')}
-                className="btn-huly-primary px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                className="btn-huly-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Camera className="w-3.5 h-3.5" />
                 <span>Log First Meal</span>
@@ -733,14 +726,14 @@ export function DashboardView({
         </div>
 
         {/* Daily Nutrient Progress Bars */}
-        <div className="lg:col-span-7 saas-card rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-5">
+        <div className="lg:col-span-7 saas-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between mb-3.5">
             <div>
-              <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white">
+              <h3 className="font-display font-semibold text-sm sm:text-base text-zinc-900 dark:text-white">
                 Daily Nutrient Progress
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Macros, dietary fiber, and key vitamins &amp; minerals vs. daily RDA
+                Macros, fiber, and key vitamins &amp; minerals vs. daily RDA
               </p>
             </div>
             <button
@@ -752,12 +745,12 @@ export function DashboardView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3">
             {progressBars.map((item) => {
               const pct = Math.min(100, Math.round((item.val / Math.max(1, item.target)) * 100));
               return (
                 <div key={item.label}>
-                  <div className="flex items-center justify-between text-xs mb-1.5">
+                  <div className="flex items-center justify-between text-xs mb-1">
                     <span className="font-medium text-zinc-800 dark:text-zinc-200">{item.label}</span>
                     <span className="font-mono text-zinc-500 dark:text-zinc-400 tabular-nums">
                       <strong className="text-zinc-900 dark:text-white">
@@ -768,7 +761,7 @@ export function DashboardView({
                   </div>
                   <AnimatedProgressBar
                     percentage={pct}
-                    heightClass="h-2"
+                    heightClass="h-1.5"
                     barClassName={item.gradient}
                   />
                 </div>
@@ -778,15 +771,15 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* 7-Day Calorie & Protein Trend Chart with Gradient Bars */}
-      <div className="saas-card rounded-2xl p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      {/* Compact 7-Day Calorie & Protein Trend Chart */}
+      <div className="saas-card rounded-2xl p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
           <div>
-            <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white">
+            <h3 className="font-display font-semibold text-sm sm:text-base text-zinc-900 dark:text-white">
               7-Day Calorie &amp; Protein Trend
             </h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Daily total energy (kcal) and protein intake (grams) over the past week
+              Daily total energy (kcal) and protein intake (g) over the past week
             </p>
           </div>
 
@@ -802,7 +795,7 @@ export function DashboardView({
                 key={opt.id}
                 type="button"
                 onClick={() => setTrendMode(opt.id)}
-                className={`relative px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`relative px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                   trendMode === opt.id
                     ? 'text-[#14200D]'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -812,7 +805,7 @@ export function DashboardView({
                   <motion.span
                     layoutId="trend-mode-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_14px_-2px_rgba(181,228,140,0.6)]"
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-[0_0_12px_-2px_rgba(181,228,140,0.6)]"
                   />
                 )}
                 <span className="relative z-10">{opt.label}</span>
@@ -821,9 +814,9 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="h-64 w-full">
+        <div className="h-48 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={trendData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+            <BarChart data={trendData} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
               <defs>
                 <linearGradient id="hulyCalorieBar" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#D8F3B0" stopOpacity={0.98} />
@@ -838,7 +831,7 @@ export function DashboardView({
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridStroke} />
               <XAxis
                 dataKey="day"
-                tick={{ fontSize: 12, fill: axisColor }}
+                tick={{ fontSize: 11, fill: axisColor }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -859,15 +852,15 @@ export function DashboardView({
                   tickLine={false}
                 />
               )}
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: isDark ? 'rgba(99,102,241,0.08)' : 'rgba(99,102,241,0.05)' }} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: isDark ? 'rgba(181,228,140,0.08)' : 'rgba(181,228,140,0.12)' }} />
               {(trendMode === 'both' || trendMode === 'calories') && (
                 <Bar
                   yAxisId="kcal"
                   dataKey="calories"
                   name="Calories (kcal)"
                   fill="url(#hulyCalorieBar)"
-                  radius={[7, 7, 0, 0]}
-                  maxBarSize={32}
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={28}
                   animationDuration={750}
                 />
               )}
@@ -877,8 +870,8 @@ export function DashboardView({
                   dataKey="protein"
                   name="Protein (g)"
                   fill="url(#hulyProteinBar)"
-                  radius={[7, 7, 0, 0]}
-                  maxBarSize={22}
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={20}
                   animationDuration={750}
                 />
               )}
@@ -887,16 +880,16 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* Today's Food Log */}
+      {/* Collapsible Today's Food Log (Shows up to 3 entries with dropdown toggle) */}
       <div className="saas-card saas-card-static rounded-2xl overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-zinc-200/80 dark:border-white/[0.08] space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 border-b border-zinc-200/80 dark:border-white/[0.08] space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white">
+              <h3 className="font-display font-semibold text-sm sm:text-base text-zinc-900 dark:text-white">
                 Today&apos;s Food Log
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Verified entries contributing to today&apos;s macro and micronutrient totals
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                {todayEntries.length} verified {todayEntries.length === 1 ? 'entry' : 'entries'} logged today
               </p>
             </div>
             <button
@@ -909,7 +902,7 @@ export function DashboardView({
           </div>
 
           {todayEntries.length > 0 && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="inline-flex flex-wrap p-1 bg-zinc-100/90 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.08] rounded-xl gap-0.5 self-start">
                 {(['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack'] as const).map((tab) => (
                   <button
@@ -934,7 +927,7 @@ export function DashboardView({
                 ))}
               </div>
 
-              <div className="relative w-full sm:w-60">
+              <div className="relative w-full sm:w-56">
                 <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -949,32 +942,32 @@ export function DashboardView({
         </div>
 
         {todayEntries.length === 0 ? (
-          <div className="p-10 text-center">
+          <div className="p-8 text-center">
             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-200 mb-1">
               Your food log for today is empty
             </p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">
               Scan a meal photo or search USDA FoodData Central to record your first meal.
             </p>
             <div className="flex flex-wrap justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => onNavigate('scanner')}
-                className="btn-huly-primary px-4 py-2 rounded-xl text-xs font-semibold"
+                className="btn-huly-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold"
               >
                 Open AI Scanner
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('calculator')}
-                className="btn-huly-glass px-4 py-2 rounded-xl text-xs font-semibold"
+                className="btn-huly-glass px-3.5 py-1.5 rounded-xl text-xs font-semibold"
               >
                 Open Calculator
               </button>
             </div>
           </div>
         ) : filteredTodayEntries.length === 0 ? (
-          <div className="p-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
+          <div className="p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
             No logged foods match your current filter.
           </div>
         ) : (
@@ -984,25 +977,25 @@ export function DashboardView({
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-200/80 dark:border-white/[0.07] bg-zinc-50/70 dark:bg-white/[0.02] text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                    <th className="py-3 px-6">Food</th>
-                    <th className="py-3 px-4">Meal</th>
-                    <th className="py-3 px-4 text-right">Portion</th>
-                    <th className="py-3 px-4 text-right">Calories</th>
-                    <th className="py-3 px-4 text-right">P / C / F</th>
-                    <th className="py-3 px-6 text-right">Action</th>
+                    <th className="py-2.5 px-5">Food</th>
+                    <th className="py-2.5 px-4">Meal</th>
+                    <th className="py-2.5 px-4 text-right">Portion</th>
+                    <th className="py-2.5 px-4 text-right">Calories</th>
+                    <th className="py-2.5 px-4 text-right">P / C / F</th>
+                    <th className="py-2.5 px-5 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200/60 dark:divide-white/[0.06] text-sm">
-                  {filteredTodayEntries.map((entry) => (
+                  {visibleTodayEntries.map((entry) => (
                     <tr
                       key={entry.id}
                       className="hover:bg-[#B5E48C]/[0.06] dark:hover:bg-white/[0.03] transition-colors"
                     >
-                      <td className="py-3.5 px-6">
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                      <td className="py-2.5 px-5">
+                        <div className="font-medium text-zinc-900 dark:text-zinc-100 text-[13px]">
                           {entry.foodName}
                         </div>
-                        <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                           {entry.source}
                           {entry.allergenStatus === 'unverified' && (
                             <span className="text-amber-600 dark:text-amber-400">
@@ -1016,19 +1009,19 @@ export function DashboardView({
                           )}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                      <td className="py-2.5 px-4 text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                         {entry.mealType}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono text-xs text-zinc-600 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+                      <td className="py-2.5 px-4 text-right font-mono text-xs text-zinc-600 dark:text-zinc-400 tabular-nums whitespace-nowrap">
                         {entry.grams}g
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono font-semibold text-zinc-900 dark:text-white tabular-nums whitespace-nowrap">
+                      <td className="py-2.5 px-4 text-right font-mono text-[13px] font-semibold text-zinc-900 dark:text-white tabular-nums whitespace-nowrap">
                         {entry.calories} kcal
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono text-xs text-zinc-600 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+                      <td className="py-2.5 px-4 text-right font-mono text-xs text-zinc-600 dark:text-zinc-400 tabular-nums whitespace-nowrap">
                         {entry.proteinG}g / {entry.carbsG}g / {entry.fatG}g
                       </td>
-                      <td className="py-3.5 px-6 text-right">
+                      <td className="py-2.5 px-5 text-right">
                         <button
                           type="button"
                           onClick={() => setPendingDelete(entry)}
@@ -1046,14 +1039,14 @@ export function DashboardView({
 
             {/* Mobile Stacked Cards */}
             <div className="md:hidden divide-y divide-zinc-200/70 dark:divide-white/[0.06]">
-              {filteredTodayEntries.map((entry) => (
-                <div key={entry.id} className="p-4 space-y-2">
+              {visibleTodayEntries.map((entry) => (
+                <div key={entry.id} className="px-4 py-3 space-y-1.5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      <div className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                         {entry.foodName}
                       </div>
-                      <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                         {entry.mealType} · {entry.grams}g · {entry.source}
                       </div>
                     </div>
@@ -1063,10 +1056,10 @@ export function DashboardView({
                       className="p-1.5 rounded-lg text-zinc-500 hover:text-red-500 hover:bg-red-500/10 shrink-0"
                       aria-label={`Remove ${entry.foodName}`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <div className="flex items-center justify-between text-xs font-mono tabular-nums pt-1">
+                  <div className="flex items-center justify-between text-xs font-mono tabular-nums">
                     <span className="font-semibold text-zinc-900 dark:text-white">
                       {entry.calories} kcal
                     </span>
@@ -1077,6 +1070,29 @@ export function DashboardView({
                 </div>
               ))}
             </div>
+
+            {/* Expand / Collapse Dropdown Footer */}
+            {hasMoreTodayEntries && (
+              <div className="border-t border-zinc-200/70 dark:border-white/[0.07] bg-zinc-50/50 dark:bg-white/[0.02]">
+                <button
+                  type="button"
+                  onClick={() => setShowAllTodayLogs((prev) => !prev)}
+                  aria-expanded={showAllTodayLogs}
+                  className="w-full py-2.5 px-4 min-h-[42px] flex items-center justify-center gap-1.5 text-xs font-semibold text-[#2E5813] dark:text-[#B5E48C] hover:bg-[#B5E48C]/10 transition-colors"
+                >
+                  <span>
+                    {showAllTodayLogs
+                      ? 'Show less'
+                      : `Show all ${filteredTodayEntries.length} entries (${hiddenTodayCount} more)`}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      showAllTodayLogs ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>

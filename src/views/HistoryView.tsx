@@ -61,9 +61,9 @@ export function HistoryView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Date Navigation & Daily Scorecard */}
-      <div className="saas-card saas-card-static rounded-2xl p-5 sm:p-6 space-y-4">
+      <div className="saas-card saas-card-static rounded-2xl p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display font-bold text-lg text-[#18181B] dark:text-white">
@@ -209,7 +209,7 @@ export function HistoryView({
                 transition={{ duration: 0.28, delay: groupIdx * 0.05 }}
                 className="saas-card saas-card-static rounded-2xl overflow-hidden"
               >
-                <div className="px-5 py-3.5 bg-[#FAFAF9] dark:bg-white/[0.03] border-b border-[#E4E4E7] dark:border-white/[0.07] flex items-center justify-between">
+                <div className="px-4 py-2.5 bg-[#FAFAF9] dark:bg-white/[0.03] border-b border-[#E4E4E7] dark:border-white/[0.07] flex items-center justify-between">
                   <span className="font-display font-semibold text-sm text-[#18181B] dark:text-white">
                     {meal}
                   </span>
@@ -222,7 +222,7 @@ export function HistoryView({
                   {mealItems.map((entry) => (
                     <div
                       key={entry.id}
-                      className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.03] transition-colors"
+                      className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.03] transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="text-sm font-medium text-[#18181B] dark:text-zinc-100">

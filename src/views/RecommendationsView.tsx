@@ -64,12 +64,12 @@ export function RecommendationsView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Context Summary & Filter Toolbar */}
-      <div className="saas-card rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div className="saas-card rounded-2xl p-4 sm:p-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div>
-            <h2 className="font-display font-bold text-xl text-zinc-900 dark:text-white">
+            <h2 className="font-display font-bold text-lg sm:text-xl text-zinc-900 dark:text-white">
               Tailored for Your Remaining Daily Targets
             </h2>
             <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
@@ -106,7 +106,7 @@ export function RecommendationsView({
           </div>
         </div>
 
-        <div className="mt-5 pt-4 border-t border-zinc-200/80 dark:border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="mt-3.5 pt-3 border-t border-zinc-200/80 dark:border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           <div className="inline-flex flex-wrap p-1 bg-zinc-100/90 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.08] rounded-xl gap-1 self-start">
             {(
               [
@@ -178,7 +178,7 @@ export function RecommendationsView({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {filtered.map((rec) => {
             const isLogged = justLoggedId === rec.food.id;
             const totalMacroKcal = Math.max(1, rec.proteinG * 4 + rec.carbsG * 4 + rec.fatG * 9);
@@ -189,45 +189,45 @@ export function RecommendationsView({
             return (
               <div
                 key={rec.food.id}
-                className="saas-card rounded-2xl p-5 flex flex-col justify-between"
+                className="saas-card rounded-2xl p-4 flex flex-col justify-between"
               >
                 <div>
-                  <div className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-0.5">
                     {rec.food.category} · {rec.servingLabel}
                   </div>
-                  <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white leading-snug">
+                  <h3 className="font-display font-semibold text-sm sm:text-[15px] text-zinc-900 dark:text-white leading-snug">
                     {rec.food.name}
                   </h3>
 
                   {/* Proportional Macro Mini-Bar */}
-                  <div className="mt-3.5 h-1.5 w-full rounded-full overflow-hidden flex bg-zinc-200 dark:bg-white/[0.08]">
+                  <div className="mt-2.5 h-1.5 w-full rounded-full overflow-hidden flex bg-zinc-200 dark:bg-white/[0.08]">
                     <div className="bg-emerald-400" style={{ width: `${pPct}%` }} title={`Protein ${pPct}%`} />
                     <div className="bg-sky-400" style={{ width: `${cPct}%` }} title={`Carbs ${cPct}%`} />
                     <div className="bg-amber-400" style={{ width: `${fPct}%` }} title={`Fat ${fPct}%`} />
                   </div>
 
                   {/* Tabular Macro Strip */}
-                  <div className="mt-3 grid grid-cols-4 gap-2 py-3 border-y border-zinc-200/70 dark:border-white/[0.07] text-xs tabular-nums">
+                  <div className="mt-2.5 grid grid-cols-4 gap-2 py-2 border-y border-zinc-200/70 dark:border-white/[0.07] text-xs tabular-nums">
                     <div>
-                      <div className="text-zinc-500 text-[11px]">Calories</div>
+                      <div className="text-zinc-500 text-[10.5px]">Calories</div>
                       <div className="font-mono font-semibold text-zinc-900 dark:text-white">
                         {rec.calories}
                       </div>
                     </div>
                     <div>
-                      <div className="text-zinc-500 text-[11px]">Protein</div>
+                      <div className="text-zinc-500 text-[10.5px]">Protein</div>
                       <div className="font-mono font-semibold text-emerald-500">
                         {rec.proteinG}g
                       </div>
                     </div>
                     <div>
-                      <div className="text-zinc-500 text-[11px]">Carbs</div>
+                      <div className="text-zinc-500 text-[10.5px]">Carbs</div>
                       <div className="font-mono font-semibold text-sky-400">
                         {rec.carbsG}g
                       </div>
                     </div>
                     <div>
-                      <div className="text-zinc-500 text-[11px]">Fiber</div>
+                      <div className="text-zinc-500 text-[10.5px]">Fiber</div>
                       <div className="font-mono font-semibold text-zinc-900 dark:text-white">
                         {rec.fiberG}g
                       </div>
@@ -235,14 +235,14 @@ export function RecommendationsView({
                   </div>
 
                   {/* Rationale */}
-                  <div className="mt-3.5 space-y-1.5">
+                  <div className="mt-2.5 space-y-1">
                     <div className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
                       Why this fits today
                     </div>
-                    <ul className="space-y-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    <ul className="space-y-0.5 text-[11.5px] text-zinc-600 dark:text-zinc-400 leading-snug">
                       {rec.reasons.map((r, i) => (
                         <li key={i} className="flex items-start gap-1.5">
-                          <span className="text-sky-400 mt-0.5">•</span>
+                          <span className="text-[#2E5813] dark:text-[#B5E48C] mt-0.5">•</span>
                           <span>{r}</span>
                         </li>
                       ))}
@@ -250,7 +250,7 @@ export function RecommendationsView({
                   </div>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-zinc-200/70 dark:border-white/[0.07] flex items-center justify-between gap-3">
+                <div className="mt-3.5 pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] flex items-center justify-between gap-2.5">
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-500">
                     <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     <span>Allergen-safe</span>
@@ -258,7 +258,7 @@ export function RecommendationsView({
                   <button
                     type="button"
                     onClick={() => handleLog(rec)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
                       isLogged
                         ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
                         : 'btn-huly-primary'

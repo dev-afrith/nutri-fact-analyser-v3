@@ -125,7 +125,8 @@
    ========================================================================== */
 .btn-orange-primary,
 .btn-huly-primary,
-.btn-pistachio-primary {
+.btn-pistachio-primary,
+.btn-pista-primary {
   background: linear-gradient(135deg, #D8F3B0 0%, #B5E48C 55%, #A3D977 100%);
   color: #14200D;
   font-weight: 600;
@@ -141,9 +142,35 @@
     box-shadow 180ms ease;
 }
 
+.btn-scan-dock {
+  background: linear-gradient(135deg, #D8F3B0 0%, #B5E48C 46%, #7CCB4B 100%);
+  color: #14200D;
+  font-weight: 700;
+  border: 1px solid rgba(216, 243, 176, 0.85);
+  box-shadow:
+    0 4px 18px -2px rgba(124, 203, 75, 0.65),
+    0 0 12px rgba(181, 228, 140, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.btn-scan-dock:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-1px) scale(1.02);
+}
+
+.btn-scan-dock:active:not(:disabled) {
+  transform: scale(0.96);
+  filter: brightness(0.97);
+}
+
 .btn-orange-primary:hover:not(:disabled),
 .btn-huly-primary:hover:not(:disabled),
-.btn-pistachio-primary:hover:not(:disabled) {
+.btn-pistachio-primary:hover:not(:disabled),
+.btn-pista-primary:hover:not(:disabled) {
   filter: brightness(1.03);
   transform: translateY(-1px) scale(1.01);
   box-shadow:
@@ -154,7 +181,8 @@
 
 .btn-orange-primary:active:not(:disabled),
 .btn-huly-primary:active:not(:disabled),
-.btn-pistachio-primary:active:not(:disabled) {
+.btn-pistachio-primary:active:not(:disabled),
+.btn-pista-primary:active:not(:disabled) {
   transform: translateY(0) scale(0.98);
   filter: brightness(0.98);
 }

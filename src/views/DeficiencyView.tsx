@@ -45,14 +45,14 @@ export function DeficiencyView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display font-bold text-xl text-zinc-900 dark:text-white">
+          <h2 className="font-display font-bold text-lg sm:text-xl text-zinc-900 dark:text-white">
             8-Nutrient RDA Intake Gap Analysis
           </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
             <span className="text-amber-500 font-semibold">{gapCount} Dietary Intake Gaps</span>
             {' · '}
             <span>{approachingCount} Approaching</span>
@@ -61,13 +61,13 @@ export function DeficiencyView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
           <button
             type="button"
             onClick={onOpenWeeklyReport}
-            className="btn-huly-glass px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="btn-huly-glass px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <FileText className="w-3.5 h-3.5 text-sky-400" />
+            <FileText className="w-3.5 h-3.5 text-[#2E5813] dark:text-[#B5E48C]" />
             <span>Export Clinical PDF</span>
           </button>
 
@@ -75,14 +75,14 @@ export function DeficiencyView({
             {(
               [
                 { id: 'today', label: "Today's Intake" },
-                { id: 'weekly', label: '7-Day Daily Average' },
+                { id: 'weekly', label: '7-Day Avg' },
               ] as const
             ).map((opt) => (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => setTimeframe(opt.id)}
-                className={`relative px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`relative px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                   timeframe === opt.id
                     ? 'text-[#14200D]'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -102,8 +102,16 @@ export function DeficiencyView({
         </div>
       </div>
 
-      {/* 8 Tracked Nutrients Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {/* Mobile Swipe Hint */}
+      <div className="md:hidden text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+        Swipe horizontally to inspect all 8 nutrients →
+      </div>
+
+      {/* 8 Tracked Nutrients: Horizontal Snap Carousel on Mobile, 3-Column Compact Grid on Desktop */}
+      <div
+        data-testid="intake-gap-cards"
+        className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-3.5 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2 md:pb-0 -mx-1 px-1 md:mx-0 md:px-0"
+      >
         {items.map((item) => {
           const barPct = Math.min(100, item.percentOfTarget);
           const isGap = item.status === 'Dietary Intake Gap';
@@ -112,16 +120,16 @@ export function DeficiencyView({
           return (
             <div
               key={item.key}
-              className="saas-card rounded-2xl p-5 flex flex-col justify-between space-y-4"
+              className="saas-card rounded-2xl p-4 flex flex-col justify-between space-y-3 shrink-0 w-[84vw] max-w-[330px] md:w-auto md:max-w-none snap-start"
             >
               <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-display font-semibold text-base text-zinc-900 dark:text-white">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <h3 className="font-display font-semibold text-sm sm:text-[15px] text-zinc-900 dark:text-white truncate">
                       {item.label}
                     </h3>
                     <div
-                      className={`text-xs font-semibold mt-0.5 inline-flex items-center gap-1 ${
+                      className={`text-[11px] font-semibold mt-0.5 inline-flex items-center gap-1 ${
                         isGap
                           ? 'text-amber-500'
                           : isApproaching
@@ -130,31 +138,31 @@ export function DeficiencyView({
                       }`}
                     >
                       {isGap ? (
-                        <AlertTriangle className="w-3.5 h-3.5" />
+                        <AlertTriangle className="w-3 h-3 shrink-0" />
                       ) : !isApproaching ? (
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <CheckCircle2 className="w-3 h-3 shrink-0" />
                       ) : null}
                       <span>{item.status}</span>
                     </div>
                   </div>
-                  <div className="text-right font-mono tabular-nums">
-                    <div className="text-sm font-bold text-zinc-900 dark:text-white">
+                  <div className="text-right font-mono tabular-nums shrink-0">
+                    <div className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
                       <AnimatedNumber value={item.intake} decimals={1} />{' '}
-                      <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
+                      <span className="text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
                         / {item.target} {item.unit}
                       </span>
                     </div>
-                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                      <AnimatedNumber value={item.percentOfTarget} suffix="% of RDA" />
+                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <AnimatedNumber value={item.percentOfTarget} suffix="% RDA" />
                     </div>
                   </div>
                 </div>
 
                 {/* Animated Progress Bar with 70% Gap Threshold Tick */}
-                <div className="relative mt-3.5">
+                <div className="relative mt-2.5">
                   <AnimatedProgressBar
                     percentage={barPct}
-                    heightClass="h-2"
+                    heightClass="h-1.5"
                     barClassName={
                       isGap
                         ? 'bg-gradient-to-r from-rose-500 to-orange-500'
@@ -169,23 +177,23 @@ export function DeficiencyView({
                   />
                 </div>
 
-                <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                <p className="mt-2.5 text-[11.5px] text-zinc-600 dark:text-zinc-400 leading-snug line-clamp-2">
                   {item.guidanceNote}
                 </p>
               </div>
 
               {/* Whole-Food Recommendations */}
-              <div className="pt-3.5 border-t border-zinc-200/80 dark:border-white/[0.07]">
-                <div className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
-                  Safe {profile.dietaryPreference} Whole-Food Sources
+              <div className="pt-2.5 border-t border-zinc-200/80 dark:border-white/[0.07]">
+                <div className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Safe {profile.dietaryPreference} Sources
                 </div>
                 {item.suggestedFoods.length === 0 ? (
-                  <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Limited unfortified whole-food sources match your strict diet and allergy rules for {item.label}. Discuss fortified foods with a healthcare professional.
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
+                    Limited unfortified sources match your diet/allergy filters.
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    {item.suggestedFoods.map((food) => {
+                  <div className="space-y-1.5">
+                    {item.suggestedFoods.slice(0, 3).map((food) => {
                       const serving = food.servings[0] || { label: '100g', grams: 100 };
                       const perServing = food.nutrientsPer100g[item.key];
                       const amount =
@@ -195,22 +203,22 @@ export function DeficiencyView({
                       return (
                         <div
                           key={food.id}
-                          className="flex items-center justify-between gap-2 text-xs py-2 px-3 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07]"
+                          className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07]"
                         >
                           <div className="min-w-0">
-                            <span className="font-medium text-zinc-900 dark:text-zinc-200 truncate block">
+                            <span className="font-medium text-zinc-900 dark:text-zinc-200 truncate block text-[12px]">
                               {food.name}
                             </span>
-                            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                            <span className="text-[10.5px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums truncate block">
                               {serving.label} · {amount !== null ? `${amount} ${item.unit}` : 'N/A'}
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleQuickAdd(food)}
-                            className="btn-huly-glass px-2.5 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1 shrink-0"
+                            className="btn-huly-glass px-2 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 shrink-0"
                           >
-                            <Plus className="w-3 h-3 text-sky-400" />
+                            <Plus className="w-3 h-3 text-[#2E5813] dark:text-[#B5E48C]" />
                             <span>Log</span>
                           </button>
                         </div>

@@ -454,7 +454,7 @@ export function AppShell({
         </header>
 
         {/* Animated Cinematic Page Viewport (Fade + Upward Glide + Subtle Blur-to-Clear) */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-12 max-w-[1320px] w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-5 lg:p-6 pb-20 lg:pb-10 max-w-[1320px] w-full mx-auto">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeView}
@@ -471,7 +471,7 @@ export function AppShell({
 
       {/* Mobile Glass Bottom Navigation Bar (Preserving Exact 5-Item Centered Scan Order) */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 h-[64px] bg-white/85 dark:bg-[#0B0D16]/85 backdrop-blur-2xl border-t border-zinc-200/80 dark:border-white/[0.08] shadow-[0_-6px_28px_-8px_rgba(0,0,0,0.28)] z-30 grid grid-cols-5 items-center px-1"
+        className="lg:hidden fixed bottom-0 inset-x-0 h-[62px] bg-white/90 dark:bg-[#0B0D16]/90 backdrop-blur-2xl border-t border-zinc-200/80 dark:border-white/[0.08] shadow-[0_-6px_28px_-8px_rgba(0,0,0,0.28)] z-30 grid grid-cols-5 items-center px-1.5"
         aria-label="Mobile Navigation"
       >
         {MOBILE_BOTTOM_VIEWS.map((view) => {
@@ -486,13 +486,14 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={() => handleSelect(view)}
-                  className={`btn-pista-primary w-[66px] h-12 rounded-2xl flex flex-col items-center justify-center text-[11px] font-semibold ${
+                  aria-label="Scan Meal"
+                  className={`btn-scan-dock w-[72px] h-11 min-h-[44px] rounded-full flex items-center justify-center gap-1.5 text-[12px] font-bold ${
                     isActive
-                      ? 'ring-2 ring-[#B5E48C]/90 ring-offset-2 ring-offset-white dark:ring-offset-[#0E0C10]'
+                      ? 'ring-2 ring-[#D8F3B0] ring-offset-2 ring-offset-white dark:ring-offset-[#0B0D16]'
                       : ''
                   }`}
                 >
-                  <Icon className="w-[18px] h-[18px] mb-0.5 shrink-0 text-[#14200D]" />
+                  <Icon className="w-4 h-4 shrink-0 text-[#14200D]" />
                   <span className="whitespace-nowrap leading-none text-[#14200D]">{item.shortLabel}</span>
                 </button>
               </div>
@@ -504,7 +505,7 @@ export function AppShell({
               key={view}
               type="button"
               onClick={() => handleSelect(view)}
-              className={`relative w-full flex flex-col items-center justify-center h-11 rounded-xl text-[11px] font-medium transition-colors ${
+              className={`relative w-full flex flex-col items-center justify-center h-11 min-h-[44px] rounded-xl text-[11px] font-medium transition-colors ${
                 isActive
                   ? 'text-[#2E5813] dark:text-[#B5E48C] font-semibold'
                   : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -514,7 +515,7 @@ export function AppShell({
                 <motion.span
                   layoutId="mobile-bottom-glow"
                   transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                  className="absolute -top-1.5 w-6 h-0.5 rounded-full bg-gradient-to-r from-[#D8F3B0] to-[#B5E48C] shadow-[0_0_8px_rgba(181,228,140,0.9)]"
+                  className="absolute -top-1 w-6 h-0.5 rounded-full bg-gradient-to-r from-[#D8F3B0] to-[#7CCB4B] shadow-[0_0_8px_rgba(181,228,140,0.9)]"
                 />
               )}
               <Icon className="w-[18px] h-[18px] mb-0.5 shrink-0" />

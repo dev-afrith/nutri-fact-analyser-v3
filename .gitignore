@@ -1,10 +1,41 @@
+# Dependencies & lockfiles
 node_modules/
+bun.lock
+
+# Build, PWA dev-worker & caches
 build/
 dist/
+dev-dist/
 coverage/
-.DS_Store
-*.log
+.vite/
+.cache/
+.vercel/
+server.js
+*.tsbuildinfo
+
+# Environment files (keep template)
 .env*
 !.env.example
+
+# Logs & temp files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+*.bak
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Tooling, browser artifacts & extra non-app assets
 .aistudio/
 .playwright-cli/
+public/assets/aistudio/
+/favicon.ico

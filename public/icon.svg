@@ -1,0 +1,16 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pistaGrad" x1="28" y1="28" x2="484" y2="484" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D8F3B0" />
+      <stop offset="50%" stop-color="#B5E48C" />
+      <stop offset="100%" stop-color="#A3D977" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="128" fill="url(#pistaGrad)" />
+  <rect x="24" y="24" width="464" height="464" rx="120" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="10" />
+  <circle cx="256" cy="256" r="160" stroke="#14200D" stroke-opacity="0.2" stroke-width="18" stroke-dasharray="260 72" stroke-linecap="round" />
+  <path d="M342 162C260 158 190 204 172 280C165 308 171 334 176 346C188 350 214 356 242 348C318 328 358 256 350 174C350 166 346 162 342 162Z" fill="#FFFFFF" />
+  <path d="M164 358L278 244" stroke="#14200D" stroke-width="26" stroke-linecap="round" />
+  <path d="M230 292H276" stroke="#14200D" stroke-width="22" stroke-linecap="round" />
+  <circle cx="362" cy="342" r="28" fill="#14200D" />
+</svg>
