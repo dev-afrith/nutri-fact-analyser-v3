@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { CURATED_FOODS } from './data/curatedFoods';
 import { AppShell } from './components/AppShell';
+import { HulyDotsLoader } from './components/motion/AnimatedPrimitives';
 import { useToast } from './components/ui/ToastProvider';
 import { WeeklyReportModal } from './components/ui/WeeklyReportModal';
 import { auth } from './firebase';
@@ -54,19 +55,40 @@ import {
   UserAccount,
   UserProfile,
 } from './types/nutrition';
-import { AllergyView } from './views/AllergyView';
 import { AuthViews } from './views/AuthViews';
-import { CalculatorView } from './views/CalculatorView';
-import { ChatbotView } from './views/ChatbotView';
 import { DashboardView } from './views/DashboardView';
-import { DeficiencyView } from './views/DeficiencyView';
-import { HistoryView } from './views/HistoryView';
 import { LandingView } from './views/LandingView';
-import { ProfileSetupWizard } from './views/ProfileSetupWizard';
-import { RecommendationsView } from './views/RecommendationsView';
-import { ScannerView } from './views/ScannerView';
-import { SettingsView } from './views/SettingsView';
-import { SmartReplacementView } from './views/SmartReplacementView';
+
+const AllergyView = lazy(() =>
+  import('./views/AllergyView').then((m) => ({ default: m.AllergyView }))
+);
+const CalculatorView = lazy(() =>
+  import('./views/CalculatorView').then((m) => ({ default: m.CalculatorView }))
+);
+const ChatbotView = lazy(() =>
+  import('./views/ChatbotView').then((m) => ({ default: m.ChatbotView }))
+);
+const DeficiencyView = lazy(() =>
+  import('./views/DeficiencyView').then((m) => ({ default: m.DeficiencyView }))
+);
+const HistoryView = lazy(() =>
+  import('./views/HistoryView').then((m) => ({ default: m.HistoryView }))
+);
+const ProfileSetupWizard = lazy(() =>
+  import('./views/ProfileSetupWizard').then((m) => ({ default: m.ProfileSetupWizard }))
+);
+const RecommendationsView = lazy(() =>
+  import('./views/RecommendationsView').then((m) => ({ default: m.RecommendationsView }))
+);
+const ScannerView = lazy(() =>
+  import('./views/ScannerView').then((m) => ({ default: m.ScannerView }))
+);
+const SettingsView = lazy(() =>
+  import('./views/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
+const SmartReplacementView = lazy(() =>
+  import('./views/SmartReplacementView').then((m) => ({ default: m.SmartReplacementView }))
+);
 
 export default function App() {
   const { toast } = useToast();
@@ -439,11 +461,13 @@ export default function App() {
 
   if (activeView === 'profile-setup' || !profile || !targets) {
     return (
-      <ProfileSetupWizard
-        initialProfile={profile}
-        onComplete={handleCompleteProfile}
-        onLoadDemo={handleLoadDemo}
-      />
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><HulyDotsLoader /></div>}>
+        <ProfileSetupWizard
+          initialProfile={profile}
+          onComplete={handleCompleteProfile}
+          onLoadDemo={handleLoadDemo}
+        />
+      </Suspense>
     );
   }
 
@@ -463,6 +487,13 @@ export default function App() {
       onOpenWeeklyReport={() => setReportModalOpen(true)}
       onSignOut={handleSignOut}
     >
+      <Suspense
+        fallback={
+          <div className="py-20 flex items-center justify-center">
+            <HulyDotsLoader />
+          </div>
+        }
+      >
       {activeView === 'dashboard' && (
         <DashboardView
           profile={profile}
@@ -573,6 +604,7 @@ export default function App() {
           onSignOut={handleSignOut}
         />
       )}
+      </Suspense>
 
       <WeeklyReportModal
         open={reportModalOpen}
