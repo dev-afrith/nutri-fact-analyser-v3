@@ -408,27 +408,50 @@ export function ScannerView({
         </div>
       </div>
 
-      {scanMode === 'menu' && (
-        <RestaurantMenuScanner
-          profile={profile}
-          targets={targets}
-          todayTotals={todayTotals}
-          foodPool={foodPool}
-          onLogFood={onLogFood}
-        />
-      )}
+      <AnimatePresence mode="wait">
+        {scanMode === 'menu' && (
+          <motion.div
+            key="tab-menu"
+            initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -6, filter: 'blur(2px)' }}
+            transition={{ duration: 0.22 }}
+          >
+            <RestaurantMenuScanner
+              profile={profile}
+              targets={targets}
+              todayTotals={todayTotals}
+              foodPool={foodPool}
+              onLogFood={onLogFood}
+            />
+          </motion.div>
+        )}
 
-      {scanMode === 'compare' && (
-        <ProductComparisonScanner
-          profile={profile}
-          targets={targets}
-          todayTotals={todayTotals}
-          onLogFood={onLogFood}
-        />
-      )}
+        {scanMode === 'compare' && (
+          <motion.div
+            key="tab-compare"
+            initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -6, filter: 'blur(2px)' }}
+            transition={{ duration: 0.22 }}
+          >
+            <ProductComparisonScanner
+              profile={profile}
+              targets={targets}
+              todayTotals={todayTotals}
+              onLogFood={onLogFood}
+            />
+          </motion.div>
+        )}
 
-      {(scanMode === 'meal' || scanMode === 'label') && (
-        <>
+        {(scanMode === 'meal' || scanMode === 'label') && (
+          <motion.div
+            key="tab-meal-label"
+            initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -6, filter: 'blur(2px)' }}
+            transition={{ duration: 0.22 }}
+          >
       {/* Main Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Futuristic Capture Studio */}
@@ -1012,8 +1035,9 @@ export function ScannerView({
           </AnimatePresence>
         </div>
       </div>
-        </>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

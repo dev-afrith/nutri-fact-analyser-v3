@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   Barcode,
@@ -601,8 +602,15 @@ export function ProductComparisonScanner({
       </div>
 
       {/* Previous Comparisons Drawer */}
+      <AnimatePresence>
       {showHistory && (
-        <div className="saas-card saas-card-static rounded-2xl p-4 space-y-3">
+        <motion.div
+          initial={{ opacity: 0, y: -8, filter: 'blur(4px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          exit={{ opacity: 0, y: -6, filter: 'blur(2px)' }}
+          transition={{ duration: 0.22 }}
+          className="saas-card saas-card-static rounded-2xl p-4 space-y-3"
+        >
           <h3 className="font-display font-bold text-sm text-[#18181B] dark:text-white">
             Previous Product Comparisons
           </h3>
@@ -642,8 +650,9 @@ export function ProductComparisonScanner({
               ))}
             </div>
           )}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Two Equal Upload Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -671,9 +680,14 @@ export function ProductComparisonScanner({
 
       {/* Side-by-Side Comparison + AI Recommendation */}
       {productA && productB && analysis && (
-        <div className="space-y-6">
+        <motion.div
+          initial={{ opacity: 0, y: 14, filter: 'blur(4px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.32 }}
+          className="space-y-6"
+        >
           {/* "Which Product Is Better for You?" Card */}
-          <div className="saas-card saas-card-static rounded-2xl p-6 space-y-5 border-[#B5E48C]/40">
+          <div className="saas-card saas-card-static rounded-2xl p-6 space-y-5 border-[#B5E48C]/50 shadow-[0_0_28px_-10px_rgba(181,228,140,0.3)]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3E7419] dark:text-[#B5E48C]">
@@ -808,20 +822,30 @@ export function ProductComparisonScanner({
                     { key: 'per_serving', label: 'Per Serving' },
                     { key: 'entire_package', label: 'Entire Package' },
                   ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setScaleMode(tab.key)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                      scaleMode === tab.key
-                        ? 'bg-white dark:bg-[#1C1C22] text-[#18181B] dark:text-white shadow-sm'
-                        : 'text-[#71717A] dark:text-zinc-400 hover:text-[#18181B] dark:hover:text-white'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+                ).map((tab) => {
+                  const active = scaleMode === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setScaleMode(tab.key)}
+                      className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        active
+                          ? 'text-[#14200D]'
+                          : 'text-[#71717A] dark:text-zinc-400 hover:text-[#18181B] dark:hover:text-white'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="compare-scale-pill"
+                          transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#D8F3B0] via-[#B5E48C] to-[#A3D977] shadow-sm"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -863,13 +887,15 @@ export function ProductComparisonScanner({
                           </div>
                           {row.valueA !== null && (
                             <div className="mt-1 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/[0.08] overflow-hidden">
-                              <div
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${pctA}%` }}
+                                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                                 className={`h-full rounded-full ${
                                   row.winner === 'A'
                                     ? 'bg-emerald-500'
                                     : 'bg-zinc-400 dark:bg-zinc-500'
                                 }`}
-                                style={{ width: `${pctA}%` }}
                               />
                             </div>
                           )}
@@ -888,13 +914,15 @@ export function ProductComparisonScanner({
                           </div>
                           {row.valueB !== null && (
                             <div className="mt-1 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/[0.08] overflow-hidden">
-                              <div
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${pctB}%` }}
+                                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                                 className={`h-full rounded-full ${
                                   row.winner === 'B'
                                     ? 'bg-emerald-500'
                                     : 'bg-zinc-400 dark:bg-zinc-500'
                                 }`}
-                                style={{ width: `${pctB}%` }}
                               />
                             </div>
                           )}
@@ -1011,7 +1039,7 @@ export function ProductComparisonScanner({
               </table>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
     </div>
   );

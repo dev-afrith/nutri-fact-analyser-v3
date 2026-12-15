@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   Camera,
@@ -660,18 +661,19 @@ export function RestaurantMenuScanner({
                 {MENU_FILTERS.map((f) => {
                   const active = selectedFilters.includes(f.key);
                   return (
-                    <button
+                    <motion.button
                       key={f.key}
                       type="button"
+                      whileTap={{ scale: 0.95 }}
                       onClick={() => toggleFilter(f.key)}
                       className={`px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-all ${
                         active
-                          ? 'bg-[#3E7419] dark:bg-[#B5E48C] text-white dark:text-[#09090C] border-transparent shadow-sm'
+                          ? 'bg-[#3E7419] dark:bg-[#B5E48C] text-white dark:text-[#09090C] border-transparent shadow-[0_2px_10px_-2px_rgba(181,228,140,0.45)]'
                           : 'bg-[#F4F4F5] dark:bg-white/[0.04] border-[#E4E4E7] dark:border-white/[0.1] text-[#3F3F46] dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08]'
                       }`}
                     >
                       {f.label}
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -701,10 +703,13 @@ export function RestaurantMenuScanner({
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {analysis.recommendations.map((rec) => (
-                      <div
+                    {analysis.recommendations.map((rec, idx) => (
+                      <motion.div
                         key={rec.categoryKey}
-                        className="rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] bg-[#FAF9F7] dark:bg-white/[0.03] p-4 flex flex-col justify-between gap-3"
+                        initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+                        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                        transition={{ duration: 0.28, delay: idx * 0.05 }}
+                        className="rounded-xl border border-[#E4E4E7] dark:border-white/[0.1] bg-[#FAF9F7] dark:bg-white/[0.03] hover:border-[#B5E48C]/50 hover:-translate-y-0.5 transition-all p-4 flex flex-col justify-between gap-3 shadow-sm"
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
@@ -762,7 +767,7 @@ export function RestaurantMenuScanner({
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add to Food Log</span>
                         </button>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 )}
@@ -999,9 +1004,21 @@ export function RestaurantMenuScanner({
       )}
 
       {/* Serving Size Confirmation Modal for Add to Food Log */}
+      <AnimatePresence>
       {confirmDish && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="saas-card saas-card-static rounded-2xl max-w-md w-full p-5 space-y-4">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            className="saas-card saas-card-static rounded-2xl max-w-md w-full p-5 space-y-4"
+          >
             <div className="flex items-center justify-between">
               <h3 className="font-display font-bold text-base text-[#18181B] dark:text-white">
                 Confirm Serving Size
@@ -1068,9 +1085,10 @@ export function RestaurantMenuScanner({
                 <span>Add to Food Log</span>
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }
