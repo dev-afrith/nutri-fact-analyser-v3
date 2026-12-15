@@ -100,11 +100,13 @@ async function executeWithGeminiResilience<T>(
     const { model: currentModel, key: selectedKey, keyIndex } = attempts[i];
     geminiKeyPool.markAttemptStarted(selectedKey, keyIndex, keys.length, Date.now());
 
-    // Fail over faster to the next rotated key when multiple keys are available
+    // Fail over quickly to the next rotated key when multiple keys are available
     const effectiveTimeoutMs =
-      keys.length >= 2 && i < attempts.length - 1
-        ? Math.min(attemptTimeoutMs, 14000)
-        : attemptTimeoutMs;
+      keys.length >= 2 && i === 0
+        ? Math.min(attemptTimeoutMs, 9500)
+        : keys.length >= 2 && i < attempts.length - 1
+          ? Math.min(attemptTimeoutMs, 13000)
+          : attemptTimeoutMs;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), effectiveTimeoutMs);

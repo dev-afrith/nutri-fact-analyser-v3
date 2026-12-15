@@ -25,6 +25,7 @@ import { scanRestaurantMenu } from '../../services/geminiService';
 import {
   analyzeMenuDishes,
   enrichMenuDishesWithReferenceData,
+  matchManualDishesLocally,
   menuDishToFoodItem,
 } from '../../services/scannerIntelligence';
 import { compressImageForScan } from '../../utils/imageCompressor';
@@ -263,6 +264,28 @@ export function RestaurantMenuScanner({
       return;
     }
     setError('');
+    if (pages.length === 0 && combinedManual.length > 0) {
+      const local = matchManualDishesLocally(combinedManual, foodPool);
+      if (local.unmatched.length === 0) {
+        setScanResult({
+          cuisineSummary: 'Regional & Curated Database',
+          summary: `Matched ${local.matched.length} dishes instantly from your nutrition database.`,
+          confidenceScore: 0.92,
+          disclaimer:
+            'Nutrition values are from the local curated/USDA reference database for standard portions. Enter menu prices if you want budget filtering.',
+          dishes: local.matched,
+        });
+        setDishes(local.matched);
+        setCompareIds(local.matched.slice(0, 2).map((d) => d.id));
+        toast({
+          title: `Instant match (${local.matched.length} dishes)`,
+          description: 'Loaded from local nutrition reference without waiting for AI.',
+          variant: 'success',
+        });
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       const res = await scanRestaurantMenu({

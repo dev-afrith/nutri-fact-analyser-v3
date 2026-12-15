@@ -105,6 +105,63 @@ export function getDishAllergenWarnings(
   return warnings;
 }
 
+export function matchManualDishesLocally(
+  dishNames: string[],
+  foodPool: FoodItem[]
+): { matched: RestaurantMenuDish[]; unmatched: string[] } {
+  const matched: RestaurantMenuDish[] = [];
+  const unmatched: string[] = [];
+
+  dishNames.forEach((rawName, idx) => {
+    const clean = rawName.trim();
+    const lower = clean.toLowerCase();
+    const match = foodPool.find((f) => {
+      const fn = f.name.toLowerCase();
+      return fn === lower || fn.includes(lower) || lower.includes(fn);
+    });
+
+    if (!match) {
+      unmatched.push(clean);
+      return;
+    }
+
+    const defaultServing = match.servings[0] ?? { label: '1 serving (200g)', grams: 200 };
+    const scale = defaultServing.grams / 100;
+    const dietaryClass: RestaurantMenuDish['dietaryClass'] = match.dietaryTags.includes(
+      'Vegetarian'
+    )
+      ? 'Vegetarian'
+      : match.dietaryTags.includes('Eggetarian')
+        ? 'Eggetarian'
+        : 'Non-Vegetarian';
+
+    matched.push({
+      id: `local_dish_${Date.now()}_${idx}`,
+      name: match.name,
+      category: match.category || 'Indian',
+      description: `Matched from local nutrition database (${match.source})`,
+      cuisine: match.category || 'Indian',
+      priceInr: null,
+      dietaryClass,
+      servingSizeLabel: defaultServing.label,
+      servingGrams: defaultServing.grams,
+      calories: round1(match.nutrientsPer100g.calories * scale),
+      proteinG: round1(match.nutrientsPer100g.proteinG * scale),
+      carbsG: round1(match.nutrientsPer100g.carbsG * scale),
+      fatG: round1(match.nutrientsPer100g.fatG * scale),
+      fiberG: round1(match.nutrientsPer100g.fiberG * scale),
+      sugarG: null,
+      sodiumMg: null,
+      nutritionSource: 'estimated',
+      potentialAllergens: match.knownAllergens || [],
+      ingredientsHint: match.ingredientsText || '',
+      isIngredientDataComplete: Boolean(match.ingredientsText),
+    });
+  });
+
+  return { matched, unmatched };
+}
+
 export function enrichMenuDishesWithReferenceData(
   dishes: RestaurantMenuDish[],
   foodPool: FoodItem[]

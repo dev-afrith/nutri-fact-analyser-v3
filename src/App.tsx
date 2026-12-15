@@ -59,36 +59,32 @@ import { AuthViews } from './views/AuthViews';
 import { DashboardView } from './views/DashboardView';
 import { LandingView } from './views/LandingView';
 
-const AllergyView = lazy(() =>
-  import('./views/AllergyView').then((m) => ({ default: m.AllergyView }))
-);
-const CalculatorView = lazy(() =>
-  import('./views/CalculatorView').then((m) => ({ default: m.CalculatorView }))
-);
-const ChatbotView = lazy(() =>
-  import('./views/ChatbotView').then((m) => ({ default: m.ChatbotView }))
-);
-const DeficiencyView = lazy(() =>
-  import('./views/DeficiencyView').then((m) => ({ default: m.DeficiencyView }))
-);
-const HistoryView = lazy(() =>
-  import('./views/HistoryView').then((m) => ({ default: m.HistoryView }))
-);
-const ProfileSetupWizard = lazy(() =>
-  import('./views/ProfileSetupWizard').then((m) => ({ default: m.ProfileSetupWizard }))
-);
-const RecommendationsView = lazy(() =>
-  import('./views/RecommendationsView').then((m) => ({ default: m.RecommendationsView }))
-);
-const ScannerView = lazy(() =>
-  import('./views/ScannerView').then((m) => ({ default: m.ScannerView }))
-);
-const SettingsView = lazy(() =>
-  import('./views/SettingsView').then((m) => ({ default: m.SettingsView }))
-);
-const SmartReplacementView = lazy(() =>
-  import('./views/SmartReplacementView').then((m) => ({ default: m.SmartReplacementView }))
-);
+const viewLoaders = {
+  allergy: () => import('./views/AllergyView').then((m) => ({ default: m.AllergyView })),
+  calculator: () => import('./views/CalculatorView').then((m) => ({ default: m.CalculatorView })),
+  chatbot: () => import('./views/ChatbotView').then((m) => ({ default: m.ChatbotView })),
+  deficiency: () => import('./views/DeficiencyView').then((m) => ({ default: m.DeficiencyView })),
+  history: () => import('./views/HistoryView').then((m) => ({ default: m.HistoryView })),
+  profileSetup: () =>
+    import('./views/ProfileSetupWizard').then((m) => ({ default: m.ProfileSetupWizard })),
+  recommendations: () =>
+    import('./views/RecommendationsView').then((m) => ({ default: m.RecommendationsView })),
+  scanner: () => import('./views/ScannerView').then((m) => ({ default: m.ScannerView })),
+  settings: () => import('./views/SettingsView').then((m) => ({ default: m.SettingsView })),
+  replacements: () =>
+    import('./views/SmartReplacementView').then((m) => ({ default: m.SmartReplacementView })),
+};
+
+const AllergyView = lazy(viewLoaders.allergy);
+const CalculatorView = lazy(viewLoaders.calculator);
+const ChatbotView = lazy(viewLoaders.chatbot);
+const DeficiencyView = lazy(viewLoaders.deficiency);
+const HistoryView = lazy(viewLoaders.history);
+const ProfileSetupWizard = lazy(viewLoaders.profileSetup);
+const RecommendationsView = lazy(viewLoaders.recommendations);
+const ScannerView = lazy(viewLoaders.scanner);
+const SettingsView = lazy(viewLoaders.settings);
+const SmartReplacementView = lazy(viewLoaders.replacements);
 
 export default function App() {
   const { toast } = useToast();
@@ -119,6 +115,23 @@ export default function App() {
   const [reportModalOpen, setReportModalOpen] = useState(false);
 
   const todayDate = getTodayIsoDate();
+
+  // Warm up lazy route chunks in the background so tab switches never show a loader
+  useEffect(() => {
+    const prefetchAll = () => {
+      void Promise.allSettled(Object.values(viewLoaders).map((load) => load()));
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(prefetchAll, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(prefetchAll, 400);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const foodPool = useMemo(() => {
     const cached = getCachedUsdaFoods();
