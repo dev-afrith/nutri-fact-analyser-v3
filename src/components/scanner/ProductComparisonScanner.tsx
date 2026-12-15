@@ -517,6 +517,8 @@ export function ProductComparisonScanner({
   const [errorB, setErrorB] = useState('');
   const [scaleMode, setScaleMode] = useState<ComparisonScaleMode>('per_100');
   const [showHistory, setShowHistory] = useState(false);
+  const [showAllVerdicts, setShowAllVerdicts] = useState(false);
+  const [showFullTable, setShowFullTable] = useState(false);
   const [savedComparisons, setSavedComparisons] = useState<SavedProductComparison[]>(() =>
     getSavedComparisons()
   );
@@ -768,19 +770,40 @@ export function ProductComparisonScanner({
               </p>
             </div>
 
-            {/* 9 Category Verdicts */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {analysis.categoryVerdicts.map((v) => (
-                <div
-                  key={v.key}
-                  className="rounded-xl border border-[#E4E4E7] dark:border-white/[0.08] px-3 py-2.5 bg-white dark:bg-white/[0.02]"
-                >
-                  <p className="text-[11px] text-[#71717A] dark:text-zinc-400">{v.label}</p>
-                  <p className="text-xs font-bold text-[#18181B] dark:text-white mt-0.5">
-                    {v.summary}
-                  </p>
-                </div>
-              ))}
+            {/* Category Verdicts (compact top 3 by default) */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#71717A] dark:text-zinc-400">
+                  Category Breakdown
+                </span>
+                {analysis.categoryVerdicts.length > 3 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllVerdicts((s) => !s)}
+                    className="text-xs font-semibold text-[#3E7419] dark:text-[#B5E48C] hover:underline"
+                  >
+                    {showAllVerdicts
+                      ? 'Show fewer'
+                      : `View all ${analysis.categoryVerdicts.length} categories`}
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {(showAllVerdicts
+                  ? analysis.categoryVerdicts
+                  : analysis.categoryVerdicts.slice(0, 3)
+                ).map((v) => (
+                  <div
+                    key={v.key}
+                    className="rounded-xl border border-[#E4E4E7] dark:border-white/[0.08] px-3.5 py-2.5 bg-white dark:bg-white/[0.02]"
+                  >
+                    <p className="text-[11px] text-[#71717A] dark:text-zinc-400">{v.label}</p>
+                    <p className="text-xs font-bold text-[#18181B] dark:text-white mt-0.5">
+                      {v.summary}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Quick Add to Food Log for either product */}
@@ -864,7 +887,20 @@ export function ProductComparisonScanner({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-white/[0.06]">
-                  {analysis.rows.map((row) => {
+                  {(showFullTable
+                    ? analysis.rows
+                    : analysis.rows.filter((r) =>
+                        [
+                          'calories',
+                          'proteinG',
+                          'carbsG',
+                          'totalSugarG',
+                          'totalFatG',
+                          'fiberG',
+                          'sodiumMg',
+                        ].includes(r.key)
+                      )
+                  ).map((row) => {
                     const maxVal = Math.max(row.valueA ?? 0, row.valueB ?? 0, 1);
                     const pctA = row.valueA !== null ? Math.min(100, (row.valueA / maxVal) * 100) : 0;
                     const pctB = row.valueB !== null ? Math.min(100, (row.valueB / maxVal) * 100) : 0;
@@ -949,6 +985,8 @@ export function ProductComparisonScanner({
                   })}
 
                   {/* Metadata Rows */}
+                  {showFullTable && (
+                  <>
                   <tr>
                     <td className="py-2.5 pr-4 font-medium text-[#3F3F46] dark:text-zinc-200">
                       Serving Size
@@ -1035,8 +1073,21 @@ export function ProductComparisonScanner({
                     </td>
                     <td className="py-2.5 text-zinc-500">—</td>
                   </tr>
+                  </>
+                  )}
                 </tbody>
               </table>
+            </div>
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowFullTable((s) => !s)}
+                className="btn-huly-glass w-full py-2 rounded-xl text-xs font-semibold text-[#3E7419] dark:text-[#B5E48C]"
+              >
+                {showFullTable
+                  ? 'Show compact nutrition summary'
+                  : 'Show full breakdown (Sat. Fat, Trans Fat, Minerals, Ingredients & Allergens)'}
+              </button>
             </div>
           </div>
         </motion.div>

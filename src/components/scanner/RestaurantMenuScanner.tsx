@@ -113,6 +113,10 @@ export function RestaurantMenuScanner({
   const [budgetInput, setBudgetInput] = useState<string>('');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [mealType, setMealType] = useState<MealType>('Lunch');
+  const [showAllFilters, setShowAllFilters] = useState(false);
+  const [showAllRecs, setShowAllRecs] = useState(false);
+  const [showAllDishes, setShowAllDishes] = useState(false);
+  const [editDishesMode, setEditDishesMode] = useState(false);
   const [confirmDish, setConfirmDish] = useState<{
     dish: RestaurantMenuDish;
     multiplier: number;
@@ -674,14 +678,23 @@ export function RestaurantMenuScanner({
               )}
             </div>
 
-            {/* 12 Selectable Filters */}
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#52525B] dark:text-zinc-300">
-                <Filter className="w-3.5 h-3.5 text-[#3E7419] dark:text-[#B5E48C]" />
-                <span>Select Priorities</span>
+            {/* Selectable Filters (compact by default, expandable) */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#52525B] dark:text-zinc-300">
+                  <Filter className="w-3.5 h-3.5 text-[#3E7419] dark:text-[#B5E48C]" />
+                  <span>Priorities</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAllFilters((s) => !s)}
+                  className="text-[11px] font-semibold text-[#3E7419] dark:text-[#B5E48C] hover:underline"
+                >
+                  {showAllFilters ? 'Show fewer' : `All ${MENU_FILTERS.length} filters`}
+                </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {MENU_FILTERS.map((f) => {
+                {(showAllFilters ? MENU_FILTERS : MENU_FILTERS.slice(0, 5)).map((f) => {
                   const active = selectedFilters.includes(f.key);
                   return (
                     <motion.button
@@ -725,8 +738,12 @@ export function RestaurantMenuScanner({
                     No extracted dishes matched all active filters &amp; budget. Try increasing your budget or clearing a filter.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {analysis.recommendations.map((rec, idx) => (
+                  <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {(showAllRecs
+                      ? analysis.recommendations
+                      : analysis.recommendations.slice(0, 2)
+                    ).map((rec, idx) => (
                       <motion.div
                         key={rec.categoryKey}
                         initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
@@ -793,6 +810,18 @@ export function RestaurantMenuScanner({
                       </motion.div>
                     ))}
                   </div>
+                  {analysis.recommendations.length > 2 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllRecs((s) => !s)}
+                      className="btn-huly-glass w-full py-2 rounded-xl text-xs font-semibold text-[#3E7419] dark:text-[#B5E48C]"
+                    >
+                      {showAllRecs
+                        ? 'Show top 2 picks'
+                        : `View all ${analysis.recommendations.length} personalized picks`}
+                    </button>
+                  )}
+                  </>
                 )}
               </>
             )}
@@ -810,11 +839,31 @@ export function RestaurantMenuScanner({
                   Extracted Menu Items ({analysis.filtered.length} shown of {dishes.length})
                 </h3>
                 <p className="text-xs text-[#71717A] dark:text-zinc-400">
-                  {scanResult?.disclaimer} You can edit any dish values or select 2+ dishes to compare side by side.
+                  {scanResult?.disclaimer}
                 </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAllDishes(true);
+                    setEditDishesMode((e) => !e);
+                  }}
+                  className="btn-huly-glass px-3 py-1.5 rounded-xl text-xs font-semibold"
+                >
+                  {editDishesMode ? 'Done Editing' : 'Edit Dishes'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAllDishes((s) => !s)}
+                  className="btn-huly-glass px-3 py-1.5 rounded-xl text-xs font-semibold text-[#3E7419] dark:text-[#B5E48C]"
+                >
+                  {showAllDishes ? 'Collapse Table' : 'Show Full Menu Table'}
+                </button>
               </div>
             </div>
 
+            {showAllDishes && (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
@@ -967,6 +1016,7 @@ export function RestaurantMenuScanner({
                 </tbody>
               </table>
             </div>
+            )}
           </div>
 
           {/* Side-by-Side Dish Comparison */}
