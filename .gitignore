@@ -1,6 +1,9 @@
-# Dependencies & lockfiles
+# Dependencies & non-npm lockfiles
 node_modules/
 bun.lock
+bun.lockb
+.pnp
+.pnp.*
 
 # Build, PWA dev-worker & caches
 build/
@@ -9,13 +12,17 @@ dev-dist/
 coverage/
 .vite/
 .cache/
+.turbo/
+.eslintcache
 .vercel/
 server.js
 *.tsbuildinfo
 
-# Environment files (keep template)
-.env*
+# Environment & local secret files (keep template)
+.env
+.env.*
 !.env.example
+*.local
 
 # Logs & temp files
 *.log
@@ -34,8 +41,11 @@ Thumbs.db
 *.swp
 *.swo
 
-# Tooling, browser artifacts & extra non-app assets
+# Tooling, test/browser artifacts & extra non-app assets
 .aistudio/
 .playwright-cli/
+playwright-report/
+test-results/
+verify-*.png
 public/assets/aistudio/
 /favicon.ico

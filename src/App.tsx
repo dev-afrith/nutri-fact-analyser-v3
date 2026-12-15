@@ -1,8 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import { CURATED_FOODS } from './data/curatedFoods';
 import { AppShell } from './components/AppShell';
 import { useToast } from './components/ui/ToastProvider';
 import { WeeklyReportModal } from './components/ui/WeeklyReportModal';
+import { auth } from './firebase';
+import {
+  consumeGoogleRedirectResult,
+  deleteCloudFoodLog,
+  loadOrCreateCloudUser,
+  saveCloudFoodLog,
+  saveCloudUserProfile,
+  saveCloudWaterLog,
+  signOutFirebaseAuth,
+  syncCloudChatMessages,
+} from './services/firebaseSyncService';
 import {
   analyzeNutrientGaps,
   calculateNutritionTargets,
@@ -25,9 +37,12 @@ import {
   getWaterLogs,
   loadDemoProfileAccount,
   saveChatHistory,
+  saveFoodLogs,
   saveUserProfile,
+  saveWaterLogs,
   setSessionUserId,
   updateWaterForDate,
+  upsertExternalAccount,
 } from './services/storageService';
 import {
   AppView,
@@ -157,6 +172,93 @@ export default function App() {
     [profile, targets, todayTotals, foodPool]
   );
 
+  const isCloudAccount = account?.authProvider === 'google';
+  const hydratedCloudUidRef = useRef<string | null>(null);
+  const welcomeShownForUidRef = useRef<string | null>(null);
+
+  const hydrateFromFirebaseUser = useCallback(
+    async (firebaseUser: User, showWelcomeToast: boolean) => {
+      if (hydratedCloudUidRef.current === firebaseUser.uid && (!showWelcomeToast || welcomeShownForUidRef.current === firebaseUser.uid)) {
+        return;
+      }
+      hydratedCloudUidRef.current = firebaseUser.uid;
+      try {
+        const cloud = await loadOrCreateCloudUser(firebaseUser);
+        upsertExternalAccount(cloud.account);
+        if (cloud.profile) {
+          saveUserProfile(cloud.account.id, cloud.profile);
+        }
+        saveFoodLogs(cloud.account.id, cloud.logs);
+        saveWaterLogs(cloud.account.id, cloud.waterLogs);
+        saveChatHistory(cloud.account.id, cloud.chatHistory);
+
+        setAccount(cloud.account);
+        setProfile(cloud.profile);
+        setLogs(cloud.logs);
+        setWaterLogs(cloud.waterLogs);
+        setChatMessages(cloud.chatHistory);
+
+        const needsSetup = !cloud.profile;
+        setActiveView(needsSetup ? 'profile-setup' : 'dashboard');
+
+        if (showWelcomeToast && welcomeShownForUidRef.current !== firebaseUser.uid) {
+          welcomeShownForUidRef.current = firebaseUser.uid;
+          toast({
+            title: needsSetup ? 'Signed in with Google' : 'Welcome back',
+            description: needsSetup
+              ? `Signed in as ${cloud.account.email}. Complete your profile to set daily targets.`
+              : `Synced nutrition profile & logs for ${cloud.account.email}.`,
+            variant: 'success',
+          });
+        }
+      } catch (err) {
+        hydratedCloudUidRef.current = null;
+        if (showWelcomeToast) {
+          toast({
+            title: 'Cloud sync failed',
+            description: err instanceof Error ? err.message : 'Unable to load Google profile data.',
+            variant: 'error',
+          });
+        }
+      }
+    },
+    [toast]
+  );
+
+  useEffect(() => {
+    void consumeGoogleRedirectResult()
+      .then((redirectUser) => {
+        if (redirectUser) {
+          void hydrateFromFirebaseUser(redirectUser, true);
+        }
+      })
+      .catch((err) => {
+        toast({
+          title: 'Google sign-in failed',
+          description: err instanceof Error ? err.message : 'Unable to complete Google sign-in.',
+          variant: 'error',
+        });
+      });
+
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (firebaseUser) {
+        const currentLocal = getActiveAccount();
+        if (!currentLocal || currentLocal.id === firebaseUser.uid || currentLocal.authProvider === 'google') {
+          void hydrateFromFirebaseUser(firebaseUser, false);
+        }
+      } else {
+        hydratedCloudUidRef.current = null;
+        welcomeShownForUidRef.current = null;
+      }
+    });
+    return unsubscribe;
+  }, [hydrateFromFirebaseUser, toast]);
+
+  const handleGoogleAuthSuccess = async (firebaseUser: User | null) => {
+    if (!firebaseUser) return;
+    await hydrateFromFirebaseUser(firebaseUser, true);
+  };
+
   const syncUserSessionData = (acc: UserAccount) => {
     setAccount(acc);
     const loadedProfile = getUserProfile(acc.id);
@@ -181,6 +283,9 @@ export default function App() {
   };
 
   const handleLoadDemo = () => {
+    hydratedCloudUidRef.current = null;
+    welcomeShownForUidRef.current = null;
+    void signOutFirebaseAuth();
     const demo = loadDemoProfileAccount();
     setAccount(demo.account);
     setProfile(demo.profile);
@@ -200,6 +305,9 @@ export default function App() {
     saveUserProfile(account.id, newProfile);
     setProfile(newProfile);
     setActiveView('dashboard');
+    if (isCloudAccount) {
+      void saveCloudUserProfile(account.id, account.email, newProfile);
+    }
     toast({
       title: 'Nutrition profile saved',
       description: 'Your BMR, TDEE, and 8-nutrient RDA targets are now active.',
@@ -212,12 +320,18 @@ export default function App() {
     const updated: UserProfile = { ...profile, allergies };
     saveUserProfile(account.id, updated);
     setProfile(updated);
+    if (isCloudAccount) {
+      void saveCloudUserProfile(account.id, account.email, updated);
+    }
   };
 
   const handleSaveProfile = (updated: UserProfile) => {
     if (!account) return;
     saveUserProfile(account.id, updated);
     setProfile(updated);
+    if (isCloudAccount) {
+      void saveCloudUserProfile(account.id, account.email, updated);
+    }
   };
 
   const handleLogFood = (
@@ -231,6 +345,9 @@ export default function App() {
     const entry = buildLoggedEntry(food, grams, servingLabel, mealType, todayDate, allergenStatus);
     const updated = appendFoodLog(account.id, entry);
     setLogs(updated);
+    if (isCloudAccount) {
+      void saveCloudFoodLog(account.id, entry);
+    }
   };
 
   const handleQuickLogFromPalette = (food: FoodItem) => {
@@ -243,6 +360,9 @@ export default function App() {
   const handleDeleteEntry = (entryId: string) => {
     if (!account) return;
     setLogs(deleteFoodLog(account.id, entryId));
+    if (isCloudAccount) {
+      void deleteCloudFoodLog(account.id, entryId);
+    }
   };
 
   const handleDuplicateToToday = (entry: LoggedFoodEntry) => {
@@ -254,17 +374,28 @@ export default function App() {
       loggedAt: new Date().toISOString(),
     };
     setLogs(appendFoodLog(account.id, copy));
+    if (isCloudAccount) {
+      void saveCloudFoodLog(account.id, copy);
+    }
   };
 
   const handleAdjustWater = (deltaMl: number) => {
     if (!account) return;
-    setWaterLogs(updateWaterForDate(account.id, todayDate, deltaMl));
+    const nextWater = updateWaterForDate(account.id, todayDate, deltaMl);
+    setWaterLogs(nextWater);
+    if (isCloudAccount) {
+      void saveCloudWaterLog(account.id, todayDate, nextWater[todayDate] || 0);
+    }
   };
 
   const handleUpdateChat = (next: ChatMessage[]) => {
     if (!account) return;
+    const prev = chatMessages;
     setChatMessages(next);
     saveChatHistory(account.id, next);
+    if (isCloudAccount) {
+      void syncCloudChatMessages(account.id, prev, next);
+    }
   };
 
   const handleInspectReplacement = (food: FoodItem, grams: number) => {
@@ -273,6 +404,8 @@ export default function App() {
   };
 
   const handleSignOut = () => {
+    hydratedCloudUidRef.current = null;
+    void signOutFirebaseAuth();
     setSessionUserId(null);
     setAccount(null);
     setProfile(null);
@@ -294,6 +427,7 @@ export default function App() {
         mode={activeView}
         onNavigate={setActiveView}
         onAuthSuccess={handleAuthSuccess}
+        onGoogleAuthSuccess={handleGoogleAuthSuccess}
         onLoadDemo={handleLoadDemo}
       />
     );

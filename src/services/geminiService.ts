@@ -9,13 +9,137 @@ import {
 } from '../types/nutrition';
 import { getSecondaryGeminiKey } from './storageService';
 
-function buildHeaders(): Record<string, string> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  const backupKey = getSecondaryGeminiKey();
-  if (backupKey) {
-    headers['x-gemini-backup-key'] = backupKey;
+let clientRotationCounter = 0;
+
+export function advanceClientRotationHint(): number {
+  const current = clientRotationCounter;
+  clientRotationCounter = (clientRotationCounter + 1) % 100000;
+  return current;
+}
+
+export function resetClientRotationHintForTests(): void {
+  clientRotationCounter = 0;
+}
+
+export function buildHeaders(rotationHint = advanceClientRotationHint()): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'x-gemini-rotation-hint': String(rotationHint),
+  };
+
+  if (typeof localStorage !== 'undefined') {
+    const backupKey = getSecondaryGeminiKey();
+    if (backupKey) {
+      headers['x-gemini-backup-keys'] = backupKey;
+      headers['x-gemini-backup-key'] = backupKey.split(/[,\n;]+/)[0]?.trim() || backupKey;
+    }
   }
+
   return headers;
+}
+
+export async function parseJsonResponseSafe<T extends Record<string, unknown>>(
+  res: Response,
+  fallbackError: string
+): Promise<T> {
+  const rawText = await res.text();
+  const trimmed = rawText.trim();
+
+  if (!trimmed) {
+    if (!res.ok) {
+      throw new Error(`${fallbackError} (HTTP ${res.status}).`);
+    }
+    return {} as T;
+  }
+
+  if (trimmed.startsWith('<')) {
+    if (res.status === 504 || res.status === 408) {
+      throw new Error('Analysis timed out on the server. Please tap Analyze again or add an extra backup API key.');
+    }
+    if (res.status === 413) {
+      throw new Error('Image payload was too large for the server. Please try a smaller photo.');
+    }
+    throw new Error(
+      `The server returned an unexpected page (HTTP ${res.status || 502}) instead of JSON. Please try again shortly.`
+    );
+  }
+
+  try {
+    return JSON.parse(trimmed) as T;
+  } catch {
+    throw new Error(res.ok ? 'Received malformed JSON response from the server.' : `${fallbackError} (HTTP ${res.status}).`);
+  }
+}
+
+const RETRYABLE_HTTP_STATUSES = new Set([429, 502, 503, 504]);
+
+export interface RotationRetryOptions {
+  timeoutMs?: number;
+  maxRetries?: number;
+  retryDelaysMs?: number[];
+  maxTotalElapsedMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+export async function fetchWithRotationRetry(
+  url: string,
+  createInit: (rotationHint: number) => RequestInit,
+  options?: RotationRetryOptions
+): Promise<Response> {
+  const timeoutMs = options?.timeoutMs ?? 28000;
+  const maxRetries = options?.maxRetries ?? 2;
+  const retryDelaysMs = options?.retryDelaysMs ?? [300, 800];
+  const maxTotalElapsedMs = options?.maxTotalElapsedMs ?? 45000;
+  const fetchFn = options?.fetchImpl ?? fetch;
+
+  const startedAt = Date.now();
+  let lastError: unknown = null;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const rotationHint = advanceClientRotationHint();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const init = createInit(rotationHint);
+      const res = await fetchFn(url, { ...init, signal: controller.signal });
+      clearTimeout(timer);
+
+      const canRetryStatus =
+        RETRYABLE_HTTP_STATUSES.has(res.status) &&
+        attempt < maxRetries &&
+        Date.now() - startedAt < maxTotalElapsedMs;
+
+      if (!canRetryStatus) {
+        return res;
+      }
+
+      const delay = retryDelaysMs[attempt] ?? retryDelaysMs[retryDelaysMs.length - 1] ?? 400;
+      if (delay > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+      continue;
+    } catch (err) {
+      clearTimeout(timer);
+      const isAbort = err instanceof Error && err.name === 'AbortError';
+      lastError = isAbort
+        ? new Error('Analysis request took too long and timed out. Please try again.')
+        : err;
+
+      if (attempt < maxRetries && Date.now() - startedAt < maxTotalElapsedMs) {
+        const delay = retryDelaysMs[attempt] ?? retryDelaysMs[retryDelaysMs.length - 1] ?? 400;
+        if (delay > 0) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        }
+        continue;
+      }
+      throw lastError;
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error('Unable to reach the Gemini analysis service.');
 }
 
 export async function scanFoodImage(params: {
@@ -24,23 +148,41 @@ export async function scanFoodImage(params: {
   mode: 'meal' | 'label';
   userAllergies: string[];
 }): Promise<ScanResponse> {
-  const res = await fetch('/api/gemini/scan', {
-    method: 'POST',
-    headers: buildHeaders(),
-    body: JSON.stringify(params),
-  });
+  const res = await fetchWithRotationRetry(
+    '/api/gemini/scan',
+    (rotationHint) => ({
+      method: 'POST',
+      headers: buildHeaders(rotationHint),
+      body: JSON.stringify(params),
+    }),
+    { timeoutMs: 30000, maxRetries: 2 }
+  );
 
-  const data = await res.json();
+  const data = await parseJsonResponseSafe<Record<string, unknown>>(res, 'Failed to analyze food image');
   if (!res.ok) {
-    throw new Error(data.error || 'Failed to analyze food image.');
+    throw new Error(typeof data.error === 'string' ? data.error : 'Failed to analyze food image.');
   }
 
-  // Assign stable IDs for editing in the UI
+  // Assign stable IDs and normalize allergen/sub-component fields for UI evaluation
   const items = Array.isArray(data.items)
-    ? data.items.map((item: Record<string, unknown>, idx: number) => ({
-        ...item,
-        id: `scan-item-${Date.now()}-${idx}`,
-      }))
+    ? data.items.map((item: Record<string, unknown>, idx: number) => {
+        const potentialAllergens = Array.isArray(item.potentialAllergens)
+          ? item.potentialAllergens.map(String)
+          : Array.isArray(item.detectedAllergens)
+            ? item.detectedAllergens.map(String)
+            : [];
+        const subComponents = Array.isArray(item.subComponents)
+          ? item.subComponents.map(String)
+          : [];
+        const ingredientsText = typeof item.ingredientsText === 'string' ? item.ingredientsText : '';
+        return {
+          ...item,
+          id: `scan-item-${Date.now()}-${idx}`,
+          potentialAllergens,
+          subComponents,
+          ingredientsText,
+        };
+      })
     : [];
 
   return {
@@ -60,18 +202,25 @@ export async function analyzeAllergenDerivatives(params: {
   ingredientsText: string;
   userAllergies: string[];
 }): Promise<GeminiAllergenAnalysisResponse> {
-  const res = await fetch('/api/gemini/allergens', {
-    method: 'POST',
-    headers: buildHeaders(),
-    body: JSON.stringify(params),
-  });
+  const res = await fetchWithRotationRetry(
+    '/api/gemini/allergens',
+    (rotationHint) => ({
+      method: 'POST',
+      headers: buildHeaders(rotationHint),
+      body: JSON.stringify(params),
+    }),
+    { timeoutMs: 22000, maxRetries: 2 }
+  );
 
-  const data = await res.json();
+  const data = await parseJsonResponseSafe<Record<string, unknown>>(
+    res,
+    'Failed to analyze ingredient allergens'
+  );
   if (!res.ok) {
-    throw new Error(data.error || 'Failed to analyze ingredient allergens.');
+    throw new Error(typeof data.error === 'string' ? data.error : 'Failed to analyze ingredient allergens.');
   }
 
-  return data as GeminiAllergenAnalysisResponse;
+  return data as unknown as GeminiAllergenAnalysisResponse;
 }
 
 export async function sendNutritionChat(params: {
@@ -123,19 +272,26 @@ export async function sendNutritionChat(params: {
       .map((g) => `${g.label}: ${g.intake}${g.unit} / ${g.target}${g.unit} (${g.percentOfTarget}%)`),
   };
 
-  const res = await fetch('/api/gemini/chat', {
-    method: 'POST',
-    headers: buildHeaders(),
-    body: JSON.stringify({
-      messages: params.messages,
-      context,
+  const res = await fetchWithRotationRetry(
+    '/api/gemini/chat',
+    (rotationHint) => ({
+      method: 'POST',
+      headers: buildHeaders(rotationHint),
+      body: JSON.stringify({
+        messages: params.messages,
+        context,
+      }),
     }),
-  });
+    { timeoutMs: 22000, maxRetries: 2 }
+  );
 
-  const data = await res.json();
+  const data = await parseJsonResponseSafe<Record<string, unknown>>(
+    res,
+    'Failed to get response from AI Nutrition Coach'
+  );
   if (!res.ok) {
-    throw new Error(data.error || 'Failed to get response from AI Nutrition Coach.');
+    throw new Error(typeof data.error === 'string' ? data.error : 'Failed to get response from AI Nutrition Coach.');
   }
 
-  return data.reply as string;
+  return (typeof data.reply === 'string' ? data.reply : '') || 'I could not generate a response right now. Please try again.';
 }

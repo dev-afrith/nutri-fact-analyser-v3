@@ -1,0 +1,289 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && ('email_verified' in request.auth.token && request.auth.token.email_verified == true);
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidDateKey(dateStr) {
+      return dateStr is string
+        && dateStr.size() == 10
+        && dateStr.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list
+        && listVal.size() <= maxItems
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 80));
+    }
+
+    function userDocExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'profileCompleted', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'name',
+          'age',
+          'gender',
+          'heightCm',
+          'weightKg',
+          'activityLevel',
+          'fitnessGoal',
+          'dietaryPreference',
+          'foodPreferences',
+          'allergies',
+          'profileCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.profileCompleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('age' in data) || (data.age is number && data.age >= 13 && data.age <= 110))
+        && (!('gender' in data) || data.gender in ['male', 'female', 'other'])
+        && (!('heightCm' in data) || (data.heightCm is number && data.heightCm >= 80 && data.heightCm <= 260))
+        && (!('weightKg' in data) || (data.weightKg is number && data.weightKg >= 25 && data.weightKg <= 350))
+        && (!('activityLevel' in data) || data.activityLevel in ['sedentary', 'lightly_active', 'moderately_active', 'very_active', 'extra_active'])
+        && (!('fitnessGoal' in data) || data.fitnessGoal in ['Weight Loss', 'Muscle Gain', 'Weight Maintenance', 'General Fitness'])
+        && (!('dietaryPreference' in data) || data.dietaryPreference in ['Vegetarian', 'Vegan', 'Eggetarian', 'Non-Vegetarian'])
+        && (!('foodPreferences' in data) || isValidStringList(data.foodPreferences, 25))
+        && (!('allergies' in data) || isValidStringList(data.allergies, 30));
+    }
+
+    function isValidOptionalNutrient(data, fieldName) {
+      return !(fieldName in data) || data[fieldName] == null || (data[fieldName] is number && data[fieldName] >= 0 && data[fieldName] <= 100000);
+    }
+
+    function isValidFoodLog(data, userId, logId) {
+      return data.keys().hasAll([
+        'uid',
+        'id',
+        'date',
+        'mealType',
+        'foodId',
+        'foodName',
+        'grams',
+        'servingLabel',
+        'source',
+        'calories',
+        'proteinG',
+        'carbsG',
+        'fatG',
+        'fiberG',
+        'allergenStatus',
+        'loggedAt',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'id',
+        'date',
+        'mealType',
+        'foodId',
+        'foodName',
+        'grams',
+        'servingLabel',
+        'source',
+        'calories',
+        'proteinG',
+        'carbsG',
+        'fatG',
+        'fiberG',
+        'ironMg',
+        'calciumMg',
+        'vitaminB12Mcg',
+        'vitaminDMcg',
+        'potassiumMg',
+        'vitaminCMg',
+        'allergenStatus',
+        'loggedAt',
+        'createdAt'
+      ])
+      && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+      && data.id is string && data.id == logId
+      && isValidDateKey(data.date)
+      && data.mealType in ['Breakfast', 'Lunch', 'Dinner', 'Snack']
+      && data.foodId is string && data.foodId.size() >= 1 && data.foodId.size() <= 128
+      && data.foodName is string && data.foodName.size() >= 1 && data.foodName.size() <= 160
+      && data.grams is number && data.grams > 0 && data.grams <= 20000
+      && data.servingLabel is string && data.servingLabel.size() >= 1 && data.servingLabel.size() <= 64
+      && data.source in ['USDA', 'Curated', 'AI Scan']
+      && data.calories is number && data.calories >= 0 && data.calories <= 50000
+      && data.proteinG is number && data.proteinG >= 0 && data.proteinG <= 5000
+      && data.carbsG is number && data.carbsG >= 0 && data.carbsG <= 5000
+      && data.fatG is number && data.fatG >= 0 && data.fatG <= 5000
+      && data.fiberG is number && data.fiberG >= 0 && data.fiberG <= 2000
+      && isValidOptionalNutrient(data, 'ironMg')
+      && isValidOptionalNutrient(data, 'calciumMg')
+      && isValidOptionalNutrient(data, 'vitaminB12Mcg')
+      && isValidOptionalNutrient(data, 'vitaminDMcg')
+      && isValidOptionalNutrient(data, 'potassiumMg')
+      && isValidOptionalNutrient(data, 'vitaminCMg')
+      && data.allergenStatus in ['safe', 'warning', 'unverified']
+      && data.loggedAt is string && data.loggedAt.size() >= 8 && data.loggedAt.size() <= 64
+      && data.createdAt is timestamp;
+    }
+
+    function isValidWaterLog(data, userId, dateKey) {
+      return data.keys().hasAll(['uid', 'date', 'ml', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'date', 'ml', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.date is string && data.date == dateKey && isValidDateKey(data.date)
+        && data.ml is number && data.ml >= 0 && data.ml <= 20000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId, messageId) {
+      return data.keys().hasAll(['uid', 'id', 'role', 'text', 'timestamp', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'id', 'role', 'text', 'timestamp', 'createdAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.id is string && data.id == messageId
+        && data.role in ['user', 'assistant']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 6000
+        && data.timestamp is string && data.timestamp.size() >= 8 && data.timestamp.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'name',
+          'age',
+          'gender',
+          'heightCm',
+          'weightKg',
+          'activityLevel',
+          'fitnessGoal',
+          'dietaryPreference',
+          'foodPreferences',
+          'allergies',
+          'profileCompleted',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      match /foodLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && existing().uid == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(logId)
+          && isVerifiedOwner(userId)
+          && isValidFoodLog(incoming(), userId, logId)
+          && incoming().createdAt == request.time
+          && userDocExists(userId);
+
+        allow update: if isValidId(userId)
+          && isValidId(logId)
+          && isVerifiedOwner(userId)
+          && isValidFoodLog(incoming(), userId, logId)
+          && incoming().uid == existing().uid
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date',
+            'mealType',
+            'grams',
+            'servingLabel',
+            'calories',
+            'proteinG',
+            'carbsG',
+            'fatG',
+            'fiberG',
+            'allergenStatus'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(logId) && isVerifiedOwner(userId);
+      }
+
+      match /waterLogs/{dateKey} {
+        allow get: if isValidId(userId) && isValidDateKey(dateKey) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && existing().uid == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedOwner(userId)
+          && isValidWaterLog(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time
+          && userDocExists(userId);
+
+        allow update: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedOwner(userId)
+          && isValidWaterLog(incoming(), userId, dateKey)
+          && incoming().uid == existing().uid
+          && incoming().date == existing().date
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['ml', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidDateKey(dateKey) && isVerifiedOwner(userId);
+      }
+
+      match /chatMessages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && existing().uid == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(messageId)
+          && isVerifiedOwner(userId)
+          && isValidChatMessage(incoming(), userId, messageId)
+          && incoming().createdAt == request.time
+          && userDocExists(userId);
+
+        allow update: if false;
+
+        allow delete: if isValidId(userId) && isValidId(messageId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

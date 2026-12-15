@@ -136,6 +136,16 @@ export function loginAccount(
   return { ok: true, account: found };
 }
 
+export function upsertExternalAccount(account: UserAccount): void {
+  const accounts = getAccounts();
+  const exists = accounts.some((a) => a.id === account.id);
+  const next = exists
+    ? accounts.map((a) => (a.id === account.id ? { ...a, ...account } : a))
+    : [...accounts, account];
+  writeJson(KEYS.ACCOUNTS, next);
+  setSessionUserId(account.id);
+}
+
 export function markProfileCompleted(userId: string): void {
   const accounts = getAccounts().map((a) =>
     a.id === userId ? { ...a, profileCompleted: true } : a
@@ -177,6 +187,10 @@ export function deleteFoodLog(userId: string, entryId: string): LoggedFoodEntry[
 // Water Logs (Map<YYYY-MM-DD, number>)
 export function getWaterLogs(userId: string): Record<string, number> {
   return readJson<Record<string, number>>(userKey(userId, 'water_logs'), {});
+}
+
+export function saveWaterLogs(userId: string, waterLogs: Record<string, number>): void {
+  writeJson(userKey(userId, 'water_logs'), waterLogs);
 }
 
 export function updateWaterForDate(userId: string, date: string, deltaMl: number): Record<string, number> {

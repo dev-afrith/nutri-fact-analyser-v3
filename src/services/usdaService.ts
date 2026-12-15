@@ -197,7 +197,15 @@ export async function searchFoods(
       };
     }
 
-    const data = (await res.json()) as { foods?: UsdaRawFood[] };
+    const rawText = await res.text();
+    if (rawText.trimStart().startsWith('<')) {
+      return {
+        items: localMatches,
+        sourceUsed: 'Curated & Local Cache',
+        errorNotice: 'USDA FoodData Central returned a temporary HTML error page. Showing curated and cached foods.',
+      };
+    }
+    const data = JSON.parse(rawText || '{}') as { foods?: UsdaRawFood[] };
     const usdaItems = (data.foods || []).map(mapUsdaFoodToItem);
 
     // Cache USDA results locally
@@ -234,7 +242,9 @@ export async function fetchUsdaFoodDetail(fdcId: number): Promise<FoodItem | nul
   try {
     const res = await fetch(`${USDA_BASE_URL}/food/${fdcId}?api_key=${encodeURIComponent(apiKey)}`);
     if (!res.ok) return null;
-    const raw = (await res.json()) as UsdaRawFood;
+    const rawText = await res.text();
+    if (!rawText || rawText.trimStart().startsWith('<')) return null;
+    const raw = JSON.parse(rawText) as UsdaRawFood;
     const mapped = mapUsdaFoodToItem(raw);
     saveCachedUsdaFood(mapped);
     return mapped;

@@ -97,9 +97,9 @@ export function SmartReplacementView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Selector Card */}
-      <div className="saas-card saas-card-static rounded-2xl p-4 sm:p-5 space-y-3">
+      <div className="saas-card saas-card-static rounded-2xl p-5 sm:p-6 space-y-4">
         <div>
           <h2 className="font-display font-bold text-lg sm:text-xl text-[#18181B] dark:text-white">
             Smart Food Replacement System
@@ -186,14 +186,14 @@ export function SmartReplacementView({
       </div>
 
       {/* Side-by-Side Comparison Cards */}
-      <div className="space-y-3.5">
+      <div className="space-y-5">
         {analysis.replacements.map((option, idx) => (
           <motion.div
             key={`${selectedFood.id}-${option.alternative.id}`}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: idx * 0.06 }}
-            className="saas-card rounded-2xl p-4 sm:p-5 space-y-3.5"
+            className="saas-card rounded-2xl p-5 sm:p-6 space-y-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#E4E4E7] dark:border-white/[0.08]">
               <div>

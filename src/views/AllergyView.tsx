@@ -139,10 +139,10 @@ export function AllergyView({ profile, onUpdateAllergies }: AllergyViewProps) {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Active Allergies Matrix */}
-        <div className="lg:col-span-5 saas-card saas-card-static rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="lg:col-span-5 saas-card saas-card-static rounded-2xl p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="font-display font-bold text-lg text-[#18181B] dark:text-white">
               Your Active Allergies
@@ -222,7 +222,7 @@ export function AllergyView({ profile, onUpdateAllergies }: AllergyViewProps) {
         </div>
 
         {/* Ingredient & Hidden Derivative Analyzer */}
-        <div className="lg:col-span-7 saas-card saas-card-static rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="lg:col-span-7 saas-card saas-card-static rounded-2xl p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="font-display font-bold text-lg text-[#18181B] dark:text-white">
               Ingredient &amp; Hidden Derivative Analyzer

@@ -5,14 +5,17 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Loader2,
   Moon,
   Sun,
   UserCheck,
 } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import { useTheme } from '../context/ThemeContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { CinematicBackdrop } from '../components/motion/CinematicBackdrop';
 import { ResilientImage } from '../components/ResilientImage';
+import { signInWithGooglePopup } from '../services/firebaseSyncService';
 import { loginAccount, registerAccount } from '../services/storageService';
 import { AppView } from '../types/nutrition';
 
@@ -20,15 +23,23 @@ interface AuthViewsProps {
   mode: 'login' | 'register';
   onNavigate: (view: AppView) => void;
   onAuthSuccess: (needsProfileSetup: boolean) => void;
+  onGoogleAuthSuccess: (user: User | null) => Promise<void>;
   onLoadDemo: () => void;
 }
 
-export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthViewsProps) {
+export function AuthViews({
+  mode,
+  onNavigate,
+  onAuthSuccess,
+  onGoogleAuthSuccess,
+  onLoadDemo,
+}: AuthViewsProps) {
   const { theme, toggleTheme } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [touched, setTouched] = useState<{ email?: boolean; password?: boolean; confirm?: boolean }>({});
   const [error, setError] = useState('');
 
@@ -155,9 +166,59 @@ export function AuthViews({ mode, onNavigate, onAuthSuccess, onLoadDemo }: AuthV
             </h1>
             <p className="text-sm text-[#71717A] dark:text-zinc-400 mb-6">
               {mode === 'login'
-                ? 'Sign in to access your saved profile, allergies, and daily nutrition logs.'
-                : 'Your nutrition profile, logs, and preferences persist securely on this device.'}
+                ? 'Sign in with Google or email to access your saved profile, allergies, and daily nutrition logs.'
+                : 'Sign up with Google to sync your profile, allergies, and logs across sessions.'}
             </p>
+
+            {/* Primary Google Sign-In */}
+            <button
+              type="button"
+              disabled={googleLoading}
+              onClick={async () => {
+                setError('');
+                setGoogleLoading(true);
+                let redirecting = false;
+                try {
+                  const user = await signInWithGooglePopup();
+                  if (!user) {
+                    redirecting = true;
+                    return;
+                  }
+                  await onGoogleAuthSuccess(user);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Unable to sign in with Google.');
+                } finally {
+                  if (!redirecting) {
+                    setGoogleLoading(false);
+                  }
+                }
+              }}
+              className="w-full mb-3 min-h-[46px] py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] border border-[#E4E4E7] dark:border-white/[0.12] text-[#18181B] dark:text-white text-sm font-semibold flex items-center justify-center gap-2.5 shadow-sm transition-all active:scale-[0.99] touch-manipulation disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {googleLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#2E5813] dark:text-[#B5E48C]" />
+              ) : (
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.3 0 6.08-1.09 8.105-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.225 1.18-3.25 0-6.01-2.19-6.995-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24Z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.005 14.03a7.17 7.17 0 0 1 0-4.06V6.83H1.01a11.99 11.99 0 0 0 0 10.34l3.995-3.14Z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.83c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l3.995 3.14C5.99 7.02 8.75 4.83 12 4.83Z"
+                  />
+                </svg>
+              )}
+              <span>{googleLoading ? 'Signing in with Google...' : 'Continue with Google'}</span>
+            </button>
 
             {/* Instant Demo Profile Quick-Fill */}
             <button

@@ -108,7 +108,9 @@ export function ScannerView({
     }
     setError('');
     try {
-      const compressed = await compressImageForScan(file, 768, 0.82);
+      const targetDim = scanMode === 'label' ? 960 : 640;
+      const targetQual = scanMode === 'label' ? 0.82 : 0.76;
+      const compressed = await compressImageForScan(file, targetDim, targetQual);
       setImagePreview(compressed.dataUrl);
       setImageMime(compressed.mimeType);
       setScanResult(null);
@@ -156,7 +158,7 @@ export function ScannerView({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
     setImagePreview(dataUrl);
     setImageMime('image/jpeg');
     setScanResult(null);
@@ -182,7 +184,7 @@ export function ScannerView({
     try {
       const res = await fetch(SAMPLE_THALI_URL);
       const blob = await res.blob();
-      const compressed = await compressImageForScan(blob, 768, 0.82);
+      const compressed = await compressImageForScan(blob, 640, 0.76);
       setScanMode('meal');
       setImagePreview(compressed.dataUrl);
       setImageMime(compressed.mimeType);
@@ -200,12 +202,19 @@ export function ScannerView({
     try {
       let readyPayload = imagePreview;
       let readyMime = imageMime;
-      try {
-        const compressed = await compressImageForScan(imagePreview, 768, 0.82);
-        readyPayload = compressed.dataUrl;
-        readyMime = compressed.mimeType;
-      } catch {
-        // fallback to existing imagePreview
+      // Avoid redundant re-encoding when image is already a compact compressed JPEG
+      const alreadyCompactJpeg =
+        readyPayload.startsWith('data:image/jpeg') && readyPayload.length < 300_000;
+      if (!alreadyCompactJpeg) {
+        try {
+          const targetDim = scanMode === 'label' ? 960 : 640;
+          const targetQual = scanMode === 'label' ? 0.82 : 0.76;
+          const compressed = await compressImageForScan(imagePreview, targetDim, targetQual);
+          readyPayload = compressed.dataUrl;
+          readyMime = compressed.mimeType;
+        } catch {
+          // fallback to existing imagePreview
+        }
       }
 
       const result = await scanFoodImage({
@@ -216,11 +225,41 @@ export function ScannerView({
       });
       setScanResult(result);
       setEditableItems(result.items);
-      toast({
-        title: `Recognized ${result.items.length} ${result.items.length === 1 ? 'item' : 'items'}`,
-        description: 'Review and adjust gram weights before confirming.',
-        variant: 'success',
-      });
+
+      const flaggedWarnings = result.items
+        .map((item) => {
+          const evalRes = evaluateFoodAllergens(
+            scannedItemToFoodItem(item, result.rawLabelText),
+            profile.allergies
+          );
+          return evalRes.status === 'warning'
+            ? {
+                food: item.name,
+                allergens: Array.from(
+                  new Set(evalRes.matchedUserAllergens.map((m) => m.allergen))
+                ),
+              }
+            : null;
+        })
+        .filter((x): x is { food: string; allergens: string[] } => x !== null);
+
+      if (flaggedWarnings.length > 0) {
+        const summaryText = flaggedWarnings
+          .map((w) => `${w.food} (${w.allergens.join(', ')})`)
+          .join(' · ');
+        toast({
+          title: 'Allergy Warning Detected!',
+          description: `Matched your saved allergies: ${summaryText}`,
+          variant: 'error',
+          durationMs: 7000,
+        });
+      } else {
+        toast({
+          title: `Recognized ${result.items.length} ${result.items.length === 1 ? 'item' : 'items'}`,
+          description: 'Review and adjust gram weights before confirming.',
+          variant: 'success',
+        });
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to analyze image.';
       setError(msg);
@@ -244,47 +283,68 @@ export function ScannerView({
     setEditableItems((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const scannedItemToFoodItem = (item: ScannedFoodItem): FoodItem => ({
-    id: item.id,
-    name: item.name,
-    category: scanMode === 'label' ? 'Packaged Label Scan' : 'Scanned Meal',
-    source: 'AI Scan',
-    nutrientsPer100g: {
-      calories: item.caloriesPer100g,
-      proteinG: item.proteinPer100g,
-      carbsG: item.carbsPer100g,
-      fatG: item.fatPer100g,
-      fiberG: item.fiberPer100g,
-      ironMg: item.ironPer100g,
-      calciumMg: item.calciumPer100g,
-      vitaminB12Mcg: item.vitaminB12Per100g,
-      vitaminDMcg: item.vitaminDPer100g,
-      potassiumMg: item.potassiumPer100g,
-      vitaminCMg: item.vitaminCPer100g,
-    },
-    servings: [
-      { unit: 'serving', label: `${item.estimatedGrams}g (${item.servingUnit})`, grams: item.estimatedGrams },
-    ],
-    dietaryTags: [profile.dietaryPreference],
-    ingredientsText: item.isIngredientDataComplete && item.ingredientsText ? item.ingredientsText : null,
-    knownAllergens: item.potentialAllergens || [],
-    subComponents: item.subComponents,
-  });
+  const scannedItemToFoodItem = (
+    item: ScannedFoodItem,
+    rawLabelTextFallback?: string
+  ): FoodItem & { isIngredientDataComplete: boolean } => {
+    const combinedIngredients = [item.ingredientsText, rawLabelTextFallback ?? scanResult?.rawLabelText]
+      .filter((s): s is string => Boolean(s && s.trim()))
+      .join(' ')
+      .trim();
+
+    return {
+      id: item.id,
+      name: item.name,
+      category: scanMode === 'label' ? 'Packaged Label Scan' : 'Scanned Meal',
+      source: 'AI Scan',
+      nutrientsPer100g: {
+        calories: item.caloriesPer100g,
+        proteinG: item.proteinPer100g,
+        carbsG: item.carbsPer100g,
+        fatG: item.fatPer100g,
+        fiberG: item.fiberPer100g,
+        ironMg: item.ironPer100g,
+        calciumMg: item.calciumPer100g,
+        vitaminB12Mcg: item.vitaminB12Per100g,
+        vitaminDMcg: item.vitaminDPer100g,
+        potassiumMg: item.potassiumPer100g,
+        vitaminCMg: item.vitaminCPer100g,
+      },
+      servings: [
+        { unit: 'serving', label: `${item.estimatedGrams}g (${item.servingUnit})`, grams: item.estimatedGrams },
+      ],
+      dietaryTags: [profile.dietaryPreference],
+      ingredientsText: combinedIngredients || null,
+      knownAllergens: item.potentialAllergens || [],
+      subComponents: item.subComponents || [],
+      isIngredientDataComplete: item.isIngredientDataComplete,
+    };
+  };
 
   const handleLogAllItems = () => {
     if (editableItems.length === 0) return;
     let totalKcal = 0;
+    const warnedNames: string[] = [];
     for (const item of editableItems) {
       const food = scannedItemToFoodItem(item);
       const evalRes = evaluateFoodAllergens(food, profile.allergies);
+      if (evalRes.status === 'warning') {
+        warnedNames.push(item.name);
+      }
       const g = Math.max(1, item.estimatedGrams);
       totalKcal += Math.round((item.caloriesPer100g * g) / 100);
       onLogFood(food, g, `${g}g (${item.servingUnit})`, mealType, evalRes.status);
     }
     toast({
-      title: `Logged ${editableItems.length} ${editableItems.length === 1 ? 'item' : 'items'} to ${mealType}`,
-      description: `Added ${totalKcal} kcal to today's daily intake.`,
-      variant: 'success',
+      title:
+        warnedNames.length > 0
+          ? `Logged ${editableItems.length} items with allergy alert`
+          : `Logged ${editableItems.length} ${editableItems.length === 1 ? 'item' : 'items'} to ${mealType}`,
+      description:
+        warnedNames.length > 0
+          ? `Warning: ${warnedNames.join(', ')} matched your profile allergies (${totalKcal} kcal).`
+          : `Added ${totalKcal} kcal to today's daily intake.`,
+      variant: warnedNames.length > 0 ? 'warning' : 'success',
     });
   };
 
@@ -701,6 +761,47 @@ export function ScannerView({
                   </div>
                 </div>
 
+                {/* Top-Level Allergy Warning Banner */}
+                {(() => {
+                  const activeWarnings = editableItems
+                    .map((item) => {
+                      const ev = evaluateFoodAllergens(
+                        scannedItemToFoodItem(item),
+                        profile.allergies
+                      );
+                      return ev.status === 'warning'
+                        ? {
+                            foodName: item.name,
+                            allergens: Array.from(
+                              new Set(ev.matchedUserAllergens.map((m) => m.allergen))
+                            ),
+                          }
+                        : null;
+                    })
+                    .filter((x): x is { foodName: string; allergens: string[] } => x !== null);
+
+                  if (activeWarnings.length === 0) return null;
+                  return (
+                    <div
+                      role="alert"
+                      data-testid="scanner-allergy-banner"
+                      className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/45 text-red-700 dark:text-red-200 flex items-start gap-3"
+                    >
+                      <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                      <div className="text-xs space-y-1">
+                        <div className="font-semibold text-sm text-red-800 dark:text-red-100">
+                          Allergy Alert: Avoid or Swap Flagged Item{activeWarnings.length > 1 ? 's' : ''}
+                        </div>
+                        <p className="leading-relaxed">
+                          {activeWarnings
+                            .map((w) => `${w.foodName} triggers your ${w.allergens.join(', ')} allergy`)
+                            .join(' · ')}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* Detected Editable Cards with Smooth Stagger */}
                 <div className="space-y-4">
                   {editableItems.map((item, idx) => {
@@ -729,8 +830,23 @@ export function ScannerView({
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: idx * 0.06, duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                        className="p-4 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.03] hover:border-[#B5E48C]/40 transition-colors space-y-3"
+                        className={`p-4 rounded-xl border transition-colors space-y-3 ${
+                          evalRes.status === 'warning'
+                            ? 'border-red-500/60 bg-red-500/[0.05] dark:bg-red-950/25'
+                            : 'border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.03] hover:border-[#B5E48C]/40'
+                        }`}
                       >
+                        {evalRes.status === 'warning' && (
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-red-500/15 border border-red-500/40 text-[11px] font-semibold text-red-700 dark:text-red-300">
+                            <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
+                            <span>
+                              Allergy Warning:{' '}
+                              {Array.from(
+                                new Set(evalRes.matchedUserAllergens.map((m) => m.allergen))
+                              ).join(', ')}
+                            </span>
+                          </div>
+                        )}
                         <div className="flex flex-col sm:flex-row sm:items-end gap-3">
                           <div className="flex-1">
                             <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">

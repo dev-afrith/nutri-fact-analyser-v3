@@ -45,7 +45,7 @@ export function DeficiencyView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -110,7 +110,7 @@ export function DeficiencyView({
       {/* 8 Tracked Nutrients: Horizontal Snap Carousel on Mobile, 3-Column Compact Grid on Desktop */}
       <div
         data-testid="intake-gap-cards"
-        className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-3.5 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2 md:pb-0 -mx-1 px-1 md:mx-0 md:px-0"
+        className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2 md:pb-0 -mx-1 px-1 md:mx-0 md:px-0"
       >
         {items.map((item) => {
           const barPct = Math.min(100, item.percentOfTarget);
@@ -120,7 +120,7 @@ export function DeficiencyView({
           return (
             <div
               key={item.key}
-              className="saas-card rounded-2xl p-4 flex flex-col justify-between space-y-3 shrink-0 w-[84vw] max-w-[330px] md:w-auto md:max-w-none snap-start"
+              className="saas-card rounded-2xl p-5 flex flex-col justify-between space-y-3.5 shrink-0 w-[84vw] max-w-[330px] md:w-auto md:max-w-none snap-start"
             >
               <div>
                 <div className="flex items-start justify-between gap-2.5">

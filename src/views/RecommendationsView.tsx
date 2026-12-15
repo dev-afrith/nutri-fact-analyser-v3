@@ -64,9 +64,9 @@ export function RecommendationsView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Context Summary & Filter Toolbar */}
-      <div className="saas-card rounded-2xl p-4 sm:p-5">
+      <div className="saas-card rounded-2xl p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div>
             <h2 className="font-display font-bold text-lg sm:text-xl text-zinc-900 dark:text-white">
@@ -178,7 +178,7 @@ export function RecommendationsView({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filtered.map((rec) => {
             const isLogged = justLoggedId === rec.food.id;
             const totalMacroKcal = Math.max(1, rec.proteinG * 4 + rec.carbsG * 4 + rec.fatG * 9);
@@ -189,7 +189,7 @@ export function RecommendationsView({
             return (
               <div
                 key={rec.food.id}
-                className="saas-card rounded-2xl p-4 flex flex-col justify-between"
+                className="saas-card rounded-2xl p-5 flex flex-col justify-between"
               >
                 <div>
                   <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-0.5">

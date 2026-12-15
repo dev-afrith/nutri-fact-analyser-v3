@@ -454,14 +454,14 @@ export function AppShell({
         </header>
 
         {/* Animated Cinematic Page Viewport (Fade + Upward Glide + Subtle Blur-to-Clear) */}
-        <main className="flex-1 p-3.5 sm:p-5 lg:p-6 pb-20 lg:pb-10 max-w-[1320px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-12 max-w-[1320px] w-full mx-auto">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeView}
-              initial={{ opacity: 0, y: 12, filter: 'blur(5px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               {children}
             </motion.div>

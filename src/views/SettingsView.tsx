@@ -2,20 +2,17 @@ import React, { useState } from 'react';
 import {
   Download,
   FileText,
-  KeyRound,
   LogOut,
   Moon,
   Save,
   Sun,
   UserCheck,
-  Zap,
 } from 'lucide-react';
 import { AnimatedNumber } from '../components/motion/AnimatedPrimitives';
 import { useTheme } from '../context/ThemeContext';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { useToast } from '../components/ui/ToastProvider';
 import { calculateNutritionTargets } from '../services/nutritionEngine';
-import { getSecondaryGeminiKey, setSecondaryGeminiKey } from '../services/storageService';
 import {
   ActivityLevel,
   DietaryPreference,
@@ -94,12 +91,12 @@ export function SettingsView({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Profile & Metabolic Targets Form */}
         <form
           onSubmit={handleSaveProfile}
-          className="lg:col-span-7 saas-card saas-card-static rounded-2xl p-4 sm:p-5 space-y-4"
+          className="lg:col-span-7 saas-card saas-card-static rounded-2xl p-5 sm:p-6 space-y-5"
         >
           <div>
             <h2 className="font-display font-bold text-lg text-[#18181B] dark:text-white">
@@ -279,9 +276,9 @@ export function SettingsView({
         </form>
 
         {/* Right Column: Appearance & Account */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="lg:col-span-5 space-y-6">
           {/* Appearance Switcher */}
-          <div className="saas-card saas-card-static rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="saas-card saas-card-static rounded-2xl p-5 sm:p-6 space-y-3.5">
             <div>
               <h3 className="font-display font-bold text-base text-[#18181B] dark:text-white">
                 Appearance
@@ -319,7 +316,7 @@ export function SettingsView({
           </div>
 
           {/* Account & Data Management */}
-          <div className="saas-card saas-card-static rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div className="saas-card saas-card-static rounded-2xl p-5 sm:p-6 space-y-4">
             <div>
               <h3 className="font-display font-bold text-base text-[#18181B] dark:text-white">
                 Account &amp; Local Data

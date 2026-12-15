@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -100,11 +101,13 @@ export function WeeklyReportModal({
     }
   };
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-y-auto overscroll-contain"
           role="dialog"
           aria-modal="true"
           aria-labelledby="weekly-report-modal-title"
@@ -119,9 +122,9 @@ export function WeeklyReportModal({
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, scale: 0.96, y: 8, filter: 'blur(4px)' }}
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 w-full max-w-2xl rounded-2xl bg-white dark:bg-[#0D101B]/95 backdrop-blur-xl border border-[#E4E4E7] dark:border-white/[0.1] shadow-[0_24px_72px_-16px_rgba(181,228,140,0.3)] overflow-hidden my-auto"
           >
@@ -364,6 +367,7 @@ export function WeeklyReportModal({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

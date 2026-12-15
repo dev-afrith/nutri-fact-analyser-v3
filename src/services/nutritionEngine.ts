@@ -201,32 +201,161 @@ export function isFoodAllowedForDiet(food: FoodItem, diet: DietaryPreference): b
   return true;
 }
 
+const EXTRA_ALLERGEN_SYNONYMS: Record<string, string[]> = {
+  Sesame: ['sesame', 'til', 'tahini', 'gingelly', 'benne'],
+  Mustard: ['mustard', 'rai', 'sarson'],
+  Coconut: ['coconut', 'nariyal', 'copra'],
+  Chickpea: ['chickpea', 'chickpeas', 'chana', 'besan', 'garbanzo', 'chole'],
+  Corn: ['corn', 'maize', 'cornstarch', 'polenta', 'popcorn'],
+  Paneer: ['paneer', 'cottage cheese'],
+  Curd: ['curd', 'yogurt', 'yoghurt', 'dahi'],
+};
+
+const ALLERGEN_ALIASES: Record<string, string[]> = {
+  peanut: ['Peanuts'],
+  dairy: ['Milk'],
+  lactose: ['Milk'],
+  egg: ['Eggs'],
+  soya: ['Soy'],
+  soybean: ['Soy'],
+  soybeans: ['Soy'],
+  gluten: ['Wheat'],
+  nut: ['Tree nuts'],
+  nuts: ['Tree nuts'],
+  'tree nut': ['Tree nuts'],
+  prawn: ['Shellfish'],
+  prawns: ['Shellfish'],
+  shrimp: ['Shellfish'],
+  seafood: ['Fish', 'Shellfish'],
+  chickpeas: ['Chickpea'],
+};
+
+function expandFoodTermVariants(term: string): string[] {
+  const clean = term.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!clean) return [];
+  const variants = new Set<string>([clean]);
+
+  if (clean.includes('-')) {
+    variants.add(clean.replace(/-/g, ' '));
+  } else if (clean.includes(' ')) {
+    variants.add(clean.replace(/ /g, '-'));
+  }
+
+  // Plural <-> singular inflections for food names (e.g. banana/bananas, tomato/tomatoes, strawberry/strawberries)
+  if (clean.endsWith('ies') && clean.length > 4) {
+    variants.add(`${clean.slice(0, -3)}y`);
+  } else if (clean.endsWith('oes') && clean.length > 4) {
+    variants.add(clean.slice(0, -2));
+  } else if (
+    (clean.endsWith('ches') || clean.endsWith('shes') || clean.endsWith('xes') || clean.endsWith('ses')) &&
+    clean.length > 4
+  ) {
+    variants.add(clean.slice(0, -2));
+  } else if (clean.endsWith('s') && !clean.endsWith('ss') && clean.length > 3) {
+    variants.add(clean.slice(0, -1));
+  }
+
+  // Singular -> plural forms
+  if (!clean.endsWith('s')) {
+    variants.add(`${clean}s`);
+    if (clean.endsWith('y') && clean.length > 2 && !/[aeiou]y$/.test(clean)) {
+      variants.add(`${clean.slice(0, -1)}ies`);
+    } else if (clean.endsWith('o') || clean.endsWith('ch') || clean.endsWith('sh') || clean.endsWith('x')) {
+      variants.add(`${clean}es`);
+    }
+  }
+
+  return Array.from(variants);
+}
+
+function getKeywordsForAllergen(allergenLabel: string): string[] {
+  const lower = allergenLabel.trim().toLowerCase();
+  const baseKeywords = new Set<string>();
+
+  const combinedGroups: Record<string, string[]> = {
+    ...ALLERGEN_SYNONYMS,
+    ...EXTRA_ALLERGEN_SYNONYMS,
+  };
+
+  const canonicalKey = Object.keys(combinedGroups).find(
+    (k) => k.toLowerCase() === lower
+  );
+  if (canonicalKey) {
+    for (const kw of combinedGroups[canonicalKey]) {
+      baseKeywords.add(kw);
+    }
+  }
+
+  const aliasTargets = ALLERGEN_ALIASES[lower];
+  if (aliasTargets) {
+    for (const target of aliasTargets) {
+      for (const kw of combinedGroups[target] || []) {
+        baseKeywords.add(kw);
+      }
+    }
+  }
+
+  baseKeywords.add(lower);
+
+  const expanded = new Set<string>();
+  for (const kw of baseKeywords) {
+    for (const v of expandFoodTermVariants(kw)) {
+      expanded.add(v);
+    }
+  }
+  return Array.from(expanded);
+}
+
 export function evaluateFoodAllergens(
-  food: Pick<FoodItem, 'name' | 'ingredientsText' | 'knownAllergens' | 'source'>,
+  food: Pick<FoodItem, 'name' | 'ingredientsText' | 'knownAllergens' | 'source' | 'subComponents'> & {
+    isIngredientDataComplete?: boolean;
+  },
   userAllergies: string[],
   aiExtraMatches: AllergenMatch[] = []
 ): AllergenEvaluation {
   const normalizedUserAllergies = userAllergies.map((a) => a.trim()).filter(Boolean);
-  const hasIngredientData = Boolean(food.ingredientsText && food.ingredientsText.trim().length > 0);
-  const searchCorpus = `${food.name} ${food.ingredientsText || ''}`.toLowerCase();
+  const hasIngredientData =
+    typeof food.isIngredientDataComplete === 'boolean'
+      ? food.isIngredientDataComplete && Boolean(food.ingredientsText && food.ingredientsText.trim().length > 0)
+      : Boolean(food.ingredientsText && food.ingredientsText.trim().length > 0);
+  const subComponentsText = (food.subComponents || []).join(' ');
+  const searchCorpus = `${food.name} ${food.ingredientsText || ''} ${subComponentsText}`.toLowerCase();
+  const knownAllergensCorpus = (food.knownAllergens || []).join(' ').toLowerCase();
 
   const matches: AllergenMatch[] = [...aiExtraMatches];
   const seenKeys = new Set(matches.map((m) => `${m.allergen.toLowerCase()}::${m.triggerIngredient.toLowerCase()}`));
 
-  const checkAllergenAgainstCorpus = (allergenLabel: string, isUserAllergy: boolean) => {
-    const canonicalKey = Object.keys(ALLERGEN_SYNONYMS).find(
-      (k) => k.toLowerCase() === allergenLabel.toLowerCase()
+  const dairySanitizedCorpus = searchCorpus
+    .replace(
+      /\b(soy|soya|almond|oat|rice|cashew|coconut|hemp|pea|flax|plant|vegan|non-dairy|nondairy)\s+milk\b/g,
+      '$1_plant_drink'
+    )
+    .replace(
+      /\b(peanut|almond|cashew|walnut|sunflower|sesame|hazelnut|pistachio|nut|seed|cocoa|shea|apple|pumpkin)\s+butter\b/g,
+      '$1_plant_spread'
+    )
+    .replace(
+      /\b(coconut|oat|cashew|soy|almond|vegan|non-dairy)\s+cream\b/g,
+      '$1_plant_cream'
     );
-    const keywords = canonicalKey
-      ? ALLERGEN_SYNONYMS[canonicalKey]
-      : [allergenLabel.toLowerCase()];
 
-    // Check explicit knownAllergens tag
-    const inKnown = (food.knownAllergens || []).some(
-      (k) => k.toLowerCase() === allergenLabel.toLowerCase()
-    );
-    if (inKnown) {
-      const dedupeKey = `${allergenLabel.toLowerCase()}::listed allergen`;
+  const checkAllergenAgainstCorpus = (allergenLabel: string, isUserAllergy: boolean) => {
+    const keywords = getKeywordsForAllergen(allergenLabel);
+    const lowerLabel = allergenLabel.trim().toLowerCase();
+    const isDairyCheck = lowerLabel === 'milk' || lowerLabel === 'dairy' || lowerLabel === 'lactose';
+    const targetCorpus = isDairyCheck ? dairySanitizedCorpus : searchCorpus;
+
+    // Check explicit knownAllergens tag using exact & variant/synonym word-boundary match
+    const inKnown = (food.knownAllergens || []).some((k) => {
+      const kLower = k.trim().toLowerCase();
+      if (kLower === lowerLabel) return true;
+      return keywords.some((kw) => {
+        const regex = new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+        return regex.test(kLower);
+      });
+    });
+    if (inKnown || (knownAllergensCorpus && keywords.some((kw) => new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(knownAllergensCorpus)))) {
+      const dedupeKey = `${lowerLabel}::listed allergen`;
       if (!seenKeys.has(dedupeKey)) {
         seenKeys.add(dedupeKey);
         matches.push({
@@ -240,17 +369,17 @@ export function evaluateFoodAllergens(
 
     for (const kw of keywords) {
       const regex = new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
-      if (regex.test(searchCorpus)) {
-        const dedupeKey = `${allergenLabel.toLowerCase()}::${kw.toLowerCase()}`;
+      if (regex.test(targetCorpus)) {
+        const dedupeKey = `${lowerLabel}::${kw.toLowerCase()}`;
         if (!seenKeys.has(dedupeKey)) {
           seenKeys.add(dedupeKey);
           matches.push({
             allergen: allergenLabel,
             triggerIngredient: kw,
             explanation:
-              kw.toLowerCase() === allergenLabel.toLowerCase()
+              kw.toLowerCase() === lowerLabel
                 ? `Direct match for ${allergenLabel}.`
-                : `"${kw}" is a recognized ${allergenLabel} derivative or source.`,
+                : `"${kw}" matches your ${allergenLabel} sensitivity.`,
             matchesUserAllergy: isUserAllergy,
           });
         }
@@ -557,6 +686,145 @@ export function generatePersonalizedRecommendations(
   return recommendations.sort((a, b) => b.fitScore - a.fitScore);
 }
 
+type FoodSwapGroup =
+  | 'fruit'
+  | 'vegetable'
+  | 'dairy_beverage'
+  | 'protein_savory'
+  | 'grain_bread'
+  | 'savory_curry_dal'
+  | 'snack_nut_spread'
+  | 'other';
+
+type FoodSwapSubRole =
+  | 'milk_drink'
+  | 'yogurt_dairy'
+  | 'cheese_tofu'
+  | 'crepe_south_indian'
+  | 'flatbread_grain'
+  | 'grain_bowl'
+  | 'stew_dal'
+  | 'condiment'
+  | 'nut_seed_spread'
+  | 'meat_poultry_fish'
+  | 'general';
+
+function classifyFoodSwapGroup(food: Pick<FoodItem, 'name' | 'category'>): {
+  group: FoodSwapGroup;
+  subRole: FoodSwapSubRole;
+} {
+  const nameLower = food.name.toLowerCase();
+  const catLower = food.category.toLowerCase();
+  const text = `${nameLower} ${catLower}`;
+
+  // 1. Nuts, seeds, spreads, sweets, and crunchy snacks (check before "butter" or "dairy")
+  if (
+    /\b(peanut butter|almond butter|almond|almonds|cashew|walnut|pistachio|hazelnut|pecan|macadamia|chia|flax|chickpea|chickpeas|bhuna chana|chana|nuts & seeds|nuts & spreads|nut and seed|snack|chips|fries|popcorn|cookie|biscuit|cracker|cake|pastry|chocolate|candy|ice cream|dessert|sweets|granola bar|protein bar)\b/.test(
+      text
+    )
+  ) {
+    return {
+      group: 'snack_nut_spread',
+      subRole: /\b(peanut butter|almond|chickpea|chana|nut|seed)\b/.test(text) ? 'nut_seed_spread' : 'general',
+    };
+  }
+
+  // 2. South Indian crepes/steamed items & grain staples (check before potato/masala/dal)
+  if (/\b(dosa|idli|chilla|uttapam|appam)\b/.test(text)) {
+    return { group: 'grain_bread', subRole: 'crepe_south_indian' };
+  }
+  if (
+    /\b(roti|phulka|chapati|naan|paratha|puri|bread|toast|bagel|bun|tortilla|wrap|sandwich|burger|pizza|taco)\b/.test(
+      text
+    )
+  ) {
+    return { group: 'grain_bread', subRole: 'flatbread_grain' };
+  }
+  if (
+    /\b(rice|oats|oatmeal|ragi|millet|quinoa|pasta|spaghetti|macaroni|noodle|ramen|cereal|upma|poha|khichdi|biryani|pulao|porridge|whole grains|cereal grains|baked products)\b/.test(
+      text
+    )
+  ) {
+    return { group: 'grain_bread', subRole: 'grain_bowl' };
+  }
+
+  // 3. Fruits
+  if (
+    /\b(banana|bananas|orange|oranges|apple|apples|mango|mangoes|berry|berries|strawberry|blueberry|grape|grapes|melon|watermelon|pear|peach|pineapple|papaya|kiwi|guava|pomegranate|fruit|fruits)\b/.test(
+      text
+    )
+  ) {
+    return { group: 'fruit', subRole: 'general' };
+  }
+
+  // 4. Savory high-protein mains (check paneer/tofu/meat before generic dairy/spinach)
+  if (/\b(paneer|cottage cheese|tofu|tempeh|seitan)\b/.test(text)) {
+    return { group: 'protein_savory', subRole: 'cheese_tofu' };
+  }
+  if (
+    /\b(chicken|turkey|beef|pork|lamb|mutton|salmon|tuna|fish|shrimp|prawn|seafood|poultry|meat|egg|eggs|omelet|cheese|cheddar|mozzarella)\b/.test(
+      text
+    )
+  ) {
+    return {
+      group: 'protein_savory',
+      subRole: /\bcheese\b/.test(text) ? 'cheese_tofu' : 'meat_poultry_fish',
+    };
+  }
+
+  // 5. Dairy & plant-milk beverages / yogurt
+  if (
+    /\b(soy milk|almond milk|oat milk|milk|buttermilk|lassi|kefir|smoothie|shake|latte|juice|beverage|beverages|plant dairy)\b/.test(
+      text
+    ) ||
+    catLower === 'dairy' ||
+    catLower === 'plant dairy'
+  ) {
+    return { group: 'dairy_beverage', subRole: 'milk_drink' };
+  }
+  if (/\b(yogurt|yoghurt|curd|dahi)\b/.test(text)) {
+    return { group: 'dairy_beverage', subRole: 'yogurt_dairy' };
+  }
+
+  // 6. Chutneys / dips / sauces vs main curries, dals, stews, soups
+  if (/\b(chutney|salsa|dip|sauce|ketchup|mayonnaise|pickle)\b/.test(text)) {
+    return { group: 'savory_curry_dal', subRole: 'condiment' };
+  }
+  if (
+    /\b(sambar|dal tadka|dal|lentil|lentils|rajma|chole|kadhi|rasam|curry|stew|soup|gravy|takeout \/ restaurant|soups, sauces|restaurant foods)\b/.test(
+      text
+    )
+  ) {
+    return { group: 'savory_curry_dal', subRole: 'stew_dal' };
+  }
+
+  // 7. Vegetables & leafy greens
+  if (
+    /\b(spinach|palak|broccoli|sweet potato|potato|carrot|tomato|cucumber|cauliflower|cabbage|okra|salad|vegetable|vegetables|leafy greens)\b/.test(
+      text
+    )
+  ) {
+    return { group: 'vegetable', subRole: 'general' };
+  }
+
+  if (/\b(plant protein|soybean|edamame)\b/.test(text)) {
+    return { group: 'protein_savory', subRole: 'cheese_tofu' };
+  }
+
+  return { group: 'other', subRole: 'general' };
+}
+
+const RELATED_SWAP_GROUPS: Record<FoodSwapGroup, FoodSwapGroup[]> = {
+  fruit: ['vegetable', 'snack_nut_spread', 'dairy_beverage'],
+  vegetable: ['fruit', 'savory_curry_dal', 'grain_bread'],
+  dairy_beverage: ['protein_savory', 'fruit', 'snack_nut_spread'],
+  protein_savory: ['savory_curry_dal', 'dairy_beverage', 'snack_nut_spread'],
+  grain_bread: ['vegetable', 'savory_curry_dal'],
+  savory_curry_dal: ['protein_savory', 'vegetable', 'grain_bread'],
+  snack_nut_spread: ['fruit', 'dairy_beverage', 'protein_savory'],
+  other: ['grain_bread', 'protein_savory', 'vegetable'],
+};
+
 export function generateSmartReplacements(
   originalFood: FoodItem,
   originalGrams: number,
@@ -572,6 +840,9 @@ export function generateSmartReplacements(
     fatG: round1((originalFood.nutrientsPer100g.fatG * originalGrams) / 100),
     fiberG: round1((originalFood.nutrientsPer100g.fiberG * originalGrams) / 100),
   };
+
+  const { group: originalGroup, subRole: originalSubRole } = classifyFoodSwapGroup(originalFood);
+  const relatedGroups = RELATED_SWAP_GROUPS[originalGroup];
 
   const remainingCalories = Math.max(0, targets.calories - todayTotals.calories);
   const suggestedMealCap = Math.max(300, Math.min(remainingCalories || targets.calories * 0.35, targets.calories * 0.38));
@@ -593,21 +864,29 @@ export function generateSmartReplacements(
     triggers.push(`Exceeds remaining meal calorie budget (${originalMacros.calories} vs ~${Math.round(suggestedMealCap)} kcal)`);
   }
 
+  const isWholeProduceOrDairyDrink =
+    originalGroup === 'fruit' || originalGroup === 'vegetable' || originalGroup === 'dairy_beverage';
   const proteinDensity = originalMacros.calories > 0 ? (originalMacros.proteinG * 4) / originalMacros.calories : 0;
-  if (proteinDensity < 0.16 && originalMacros.calories >= 150) {
+  if (!isWholeProduceOrDairyDrink && proteinDensity < 0.14 && originalMacros.calories >= 160) {
     triggers.push('Low protein-to-calorie ratio');
   }
 
-  if (originalMacros.fiberG < 2.5 && originalMacros.carbsG > 20) {
+  if (!isWholeProduceOrDairyDrink && originalMacros.fiberG < 2.2 && originalMacros.carbsG > 22) {
     triggers.push('Low fiber relative to carbohydrates');
   }
 
   const candidates = foodPool.filter((candidate) => {
     if (candidate.id === originalFood.id) return false;
+    if (candidate.name.toLowerCase() === originalFood.name.toLowerCase()) return false;
     if (!isFoodAllowedForDiet(candidate, profile.dietaryPreference)) return false;
     const evalRes = evaluateFoodAllergens(candidate, profile.allergies);
     return evalRes.status === 'safe';
   });
+
+  const origProtPer100Kcal =
+    (originalFood.nutrientsPer100g.proteinG / Math.max(originalFood.nutrientsPer100g.calories, 25)) * 100;
+  const origFiberPer100Kcal =
+    (originalFood.nutrientsPer100g.fiberG / Math.max(originalFood.nutrientsPer100g.calories, 25)) * 100;
 
   const scored: Array<{ score: number; option: SmartReplacementOption }> = candidates.map((alt) => {
     const defaultServing = alt.servings[0] || { unit: '100g', label: '100g', grams: 100 };
@@ -628,37 +907,79 @@ export function generateSmartReplacements(
       fiberG: round1(altMacros.fiberG - originalMacros.fiberG),
     };
 
+    const { group: altGroup, subRole: altSubRole } = classifyFoodSwapGroup(alt);
     let score = 0;
     const triggersResolved: string[] = [];
 
     if (allergenEval.status !== 'safe') {
-      score += 35;
+      score += 20;
       triggersResolved.push('Allergen-safe verified ingredients');
     }
 
-    if (alt.category === originalFood.category) {
-      score += 18;
+    // Strongly prioritize foods that fill the exact same culinary/meal role so
+    // non-curry foods never get replaced by a default lentil/curry bowl.
+    if (altGroup === originalGroup) {
+      score += 85;
+      if (originalSubRole !== 'general' && altSubRole === originalSubRole) {
+        score += 25;
+      }
+      if (altSubRole === 'condiment' && originalSubRole !== 'condiment') {
+        score -= 30;
+      }
+      if (alt.category === originalFood.category) {
+        score += 12;
+      }
+    } else if (relatedGroups.includes(altGroup)) {
+      score += 15;
+      if (alt.category === originalFood.category) {
+        score += 8;
+      }
+    } else {
+      score -= 60;
     }
 
-    if (deltas.calories < -25) {
-      score += Math.min(25, Math.abs(deltas.calories) / 8);
+    // Avoid recommending tiny condiment/snack portions as replacements for substantial meal bowls
+    if (originalGrams >= 140 && grams <= 60 && originalGroup !== 'snack_nut_spread') {
+      score -= 20;
+    }
+
+    // Compare calorie-normalized and per-100g nutrient efficiency instead of raw serving bowl weight
+    const altProtPer100Kcal =
+      (alt.nutrientsPer100g.proteinG / Math.max(alt.nutrientsPer100g.calories, 25)) * 100;
+    const altFiberPer100Kcal =
+      (alt.nutrientsPer100g.fiberG / Math.max(alt.nutrientsPer100g.calories, 25)) * 100;
+
+    const calDiff100 = alt.nutrientsPer100g.calories - originalFood.nutrientsPer100g.calories;
+    const protDiff100 = alt.nutrientsPer100g.proteinG - originalFood.nutrientsPer100g.proteinG;
+    const protEfficiencyGain = altProtPer100Kcal - origProtPer100Kcal;
+    const fiberDiff100 = alt.nutrientsPer100g.fiberG - originalFood.nutrientsPer100g.fiberG;
+    const fiberEfficiencyGain = altFiberPer100Kcal - origFiberPer100Kcal;
+
+    if (deltas.calories < -20) {
+      score += Math.min(14, Math.abs(deltas.calories) / 14);
       triggersResolved.push(`${Math.abs(deltas.calories)} fewer kcal`);
+    } else if (calDiff100 < -15) {
+      score += 6;
     } else if (altMacros.calories <= suggestedMealCap) {
-      score += 10;
+      score += 4;
     }
 
-    if (deltas.proteinG > 2) {
-      score += Math.min(30, deltas.proteinG * 2.5);
-      triggersResolved.push(`+${deltas.proteinG}g more protein`);
+    if (protDiff100 > 1.2 || protEfficiencyGain > 1.5) {
+      score += Math.min(16, Math.max(protDiff100, protEfficiencyGain) * 1.2);
+      if (deltas.proteinG > 1.5) {
+        triggersResolved.push(`+${deltas.proteinG}g more protein`);
+      }
     }
 
-    if (deltas.fiberG > 1) {
-      score += Math.min(18, deltas.fiberG * 3);
-      triggersResolved.push(`+${deltas.fiberG}g more fiber`);
+    if (fiberDiff100 > 0.8 || fiberEfficiencyGain > 1.2) {
+      score += Math.min(10, Math.max(fiberDiff100, fiberEfficiencyGain) * 1.4);
+      if (deltas.fiberG > 1) {
+        triggersResolved.push(`+${deltas.fiberG}g more fiber`);
+      }
     }
 
     if (deltas.fatG < -2 && originalMacros.fatG > 10) {
-      score += 8;
+      score += 6;
     }
 
     const parts: string[] = [];

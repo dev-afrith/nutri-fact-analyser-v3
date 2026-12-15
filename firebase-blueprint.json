@@ -1,0 +1,256 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "UserProfileDoc",
+      "description": "Authenticated user's private nutrition profile, targets metadata, preferences, and allergy guardrails.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "age": {
+          "type": "number"
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["male", "female", "other"]
+        },
+        "heightCm": {
+          "type": "number"
+        },
+        "weightKg": {
+          "type": "number"
+        },
+        "activityLevel": {
+          "type": "string",
+          "enum": ["sedentary", "lightly_active", "moderately_active", "very_active", "extra_active"]
+        },
+        "fitnessGoal": {
+          "type": "string",
+          "enum": ["Weight Loss", "Muscle Gain", "Weight Maintenance", "General Fitness"]
+        },
+        "dietaryPreference": {
+          "type": "string",
+          "enum": ["Vegetarian", "Vegan", "Eggetarian", "Non-Vegetarian"]
+        },
+        "foodPreferences": {
+          "type": "array"
+        },
+        "allergies": {
+          "type": "array"
+        },
+        "profileCompleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "name", "profileCompleted", "createdAt", "updatedAt"]
+    },
+    "FoodLogDoc": {
+      "title": "FoodLogDoc",
+      "description": "Individual logged food entry belonging to a specific user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "mealType": {
+          "type": "string",
+          "enum": ["Breakfast", "Lunch", "Dinner", "Snack"]
+        },
+        "foodId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "foodName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "grams": {
+          "type": "number"
+        },
+        "servingLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "source": {
+          "type": "string",
+          "enum": ["USDA", "Curated", "AI Scan"]
+        },
+        "calories": {
+          "type": "number"
+        },
+        "proteinG": {
+          "type": "number"
+        },
+        "carbsG": {
+          "type": "number"
+        },
+        "fatG": {
+          "type": "number"
+        },
+        "fiberG": {
+          "type": "number"
+        },
+        "ironMg": {
+          "type": "number"
+        },
+        "calciumMg": {
+          "type": "number"
+        },
+        "vitaminB12Mcg": {
+          "type": "number"
+        },
+        "vitaminDMcg": {
+          "type": "number"
+        },
+        "potassiumMg": {
+          "type": "number"
+        },
+        "vitaminCMg": {
+          "type": "number"
+        },
+        "allergenStatus": {
+          "type": "string",
+          "enum": ["safe", "warning", "unverified"]
+        },
+        "loggedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "id",
+        "date",
+        "mealType",
+        "foodId",
+        "foodName",
+        "grams",
+        "servingLabel",
+        "source",
+        "calories",
+        "proteinG",
+        "carbsG",
+        "fatG",
+        "fiberG",
+        "allergenStatus",
+        "loggedAt",
+        "createdAt"
+      ]
+    },
+    "WaterLogDoc": {
+      "title": "WaterLogDoc",
+      "description": "Daily hydration intake in milliliters keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "ml": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "date", "ml", "updatedAt"]
+    },
+    "ChatMessageDoc": {
+      "title": "ChatMessageDoc",
+      "description": "Nutrition coach conversation message scoped to a user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "timestamp": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "id", "role", "text", "timestamp", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Private nutrition profile & targets for the authenticated owner."
+    },
+    "/users/{userId}/foodLogs/{logId}": {
+      "schema": { "$ref": "#/entities/FoodLogDoc" },
+      "description": "Owner-scoped daily meal log entries."
+    },
+    "/users/{userId}/waterLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/WaterLogDoc" },
+      "description": "Owner-scoped daily hydration totals keyed by date (YYYY-MM-DD)."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessageDoc" },
+      "description": "Owner-scoped AI Nutrition Coach chat messages."
+    }
+  }
+}

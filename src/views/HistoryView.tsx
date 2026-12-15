@@ -61,9 +61,9 @@ export function HistoryView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Date Navigation & Daily Scorecard */}
-      <div className="saas-card saas-card-static rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div className="saas-card saas-card-static rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display font-bold text-lg text-[#18181B] dark:text-white">
@@ -195,7 +195,7 @@ export function HistoryView({
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {MEAL_ORDER.map((meal, groupIdx) => {
             const mealItems = filteredEntries.filter((e) => e.mealType === meal);
             if (mealItems.length === 0) return null;

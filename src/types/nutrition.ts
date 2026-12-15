@@ -45,6 +45,8 @@ export interface UserAccount {
   passwordHash: string;
   createdAt: string;
   profileCompleted: boolean;
+  authProvider?: 'local' | 'google';
+  displayName?: string;
 }
 
 export interface UserProfile {

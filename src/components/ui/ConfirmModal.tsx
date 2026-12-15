@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, X } from 'lucide-react';
 
@@ -32,11 +33,13 @@ export function ConfirmModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onCancel]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-y-auto overscroll-contain"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-modal-title"
@@ -47,14 +50,14 @@ export function ConfirmModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onCancel}
-            className="fixed inset-0 bg-[#04050A]/70 backdrop-blur-md"
+            className="fixed inset-0 bg-[#04050A]/75 backdrop-blur-md"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, scale: 0.96, y: 8, filter: 'blur(4px)' }}
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-md rounded-2xl bg-white dark:bg-[#0D101B]/95 backdrop-blur-xl border border-[#E4E4E7] dark:border-white/[0.1] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.65)] p-6"
+            className="relative z-10 w-full max-w-md my-auto rounded-2xl bg-white dark:bg-[#0D101B]/95 backdrop-blur-xl border border-[#E4E4E7] dark:border-white/[0.1] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.65)] p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
@@ -108,6 +111,7 @@ export function ConfirmModal({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

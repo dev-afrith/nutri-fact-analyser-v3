@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
@@ -98,11 +99,13 @@ export function CommandPalette({
       .slice(0, 5);
   }, [query, foodPool]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[75] flex items-start justify-center pt-[10vh] p-4"
+          className="fixed inset-0 z-[105] flex items-center justify-center p-4 overflow-y-auto overscroll-contain"
           role="dialog"
           aria-modal="true"
           aria-label="Quick navigation and food search"
@@ -116,11 +119,11 @@ export function CommandPalette({
             className="fixed inset-0 bg-[#04050A]/75 backdrop-blur-md"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -8, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, scale: 0.97, y: -6, filter: 'blur(4px)' }}
+            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -6 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-xl rounded-2xl bg-white dark:bg-[#121014]/95 backdrop-blur-xl border border-[#E4E4E7] dark:border-white/[0.1] shadow-[0_24px_72px_-16px_rgba(181,228,140,0.25)] overflow-hidden"
+            className="relative z-10 w-full max-w-xl my-auto rounded-2xl bg-white dark:bg-[#121014]/95 backdrop-blur-xl border border-[#E4E4E7] dark:border-white/[0.1] shadow-[0_24px_72px_-16px_rgba(181,228,140,0.25)] overflow-hidden"
           >
             <div className="px-4 py-3.5 border-b border-[#E4E4E7] dark:border-white/[0.08] flex items-center gap-3">
               <Search className="w-4 h-4 text-[#2E5813] dark:text-[#B5E48C] shrink-0" />
@@ -257,6 +260,7 @@ export function CommandPalette({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

@@ -1,0 +1,10 @@
+{
+  "projectId": "nutrifactanalyser",
+  "appId": "1:985992494508:web:c18b22669632c1dab4ce09",
+  "apiKey": "AIzaSyCctXTRCDWGPgIunRdSmP-z6W2iIyM1qgg",
+  "authDomain": "nutrifactanalyser.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-nutritionfactana-21135f0e-77df-47e4-9de6-c20c5bb2411c",
+  "storageBucket": "nutrifactanalyser.firebasestorage.app",
+  "messagingSenderId": "985992494508",
+  "measurementId": ""
+}
