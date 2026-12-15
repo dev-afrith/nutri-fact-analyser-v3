@@ -13,15 +13,15 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = 'nfa_theme_v2';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
+  const [theme, setThemeState] = useState<Theme>('dark');
+
+  useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'dark' || saved === 'light') return saved;
+      localStorage.removeItem(STORAGE_KEY);
     } catch {
       // ignore
     }
-    return 'dark';
-  });
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -29,11 +29,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
-    }
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // ignore
     }
   }, [theme]);
 
