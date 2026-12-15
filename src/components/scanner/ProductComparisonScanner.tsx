@@ -257,7 +257,7 @@ function ProductSlotCard({
           type="button"
           disabled={loading}
           onClick={() => fileRef.current?.click()}
-          className="btn-primary py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
+          className="btn-huly-primary py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
         >
           <Upload className="w-3.5 h-3.5" />
           <span>Upload Label</span>
@@ -322,13 +322,20 @@ function ProductSlotCard({
             type="text"
             value={barcodeInput}
             onChange={(e) => setBarcodeInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void handleBarcodeLookup();
+              }
+            }}
             placeholder="Enter UPC / EAN barcode..."
-            className="flex-1 rounded-xl border border-[#E4E4E7] dark:border-white/[0.12] bg-white dark:bg-[#121216] px-3 py-2 text-xs text-[#18181B] dark:text-white"
+            className="flex-1 rounded-xl border border-zinc-300 dark:border-white/[0.15] bg-white dark:bg-[#121216] px-3 py-2 text-xs text-[#18181B] dark:text-white"
           />
           <button
             type="button"
+            disabled={loading || !barcodeInput.trim()}
             onClick={handleBarcodeLookup}
-            className="btn-primary px-3 py-2 rounded-xl text-xs font-semibold"
+            className="btn-huly-primary px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-50"
           >
             Lookup
           </button>
@@ -689,7 +696,7 @@ export function ProductComparisonScanner({
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
-                  className="btn-primary px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+                  className="btn-huly-primary px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download Comparison PDF</span>
@@ -918,45 +925,45 @@ export function ProductComparisonScanner({
                     <td className="py-2.5 pr-4 font-medium text-[#3F3F46] dark:text-zinc-200">
                       Serving Size
                     </td>
-                    <td className="py-2.5 pr-4 font-mono">
+                    <td className="py-2.5 pr-4 font-mono text-[#18181B] dark:text-zinc-200">
                       {productA.servingSizeValue
                         ? `${productA.servingSizeValue} ${productA.servingSizeUnit}`
                         : 'N/A'}
                     </td>
-                    <td className="py-2.5 pr-4 font-mono">
+                    <td className="py-2.5 pr-4 font-mono text-[#18181B] dark:text-zinc-200">
                       {productB.servingSizeValue
                         ? `${productB.servingSizeValue} ${productB.servingSizeUnit}`
                         : 'N/A'}
                     </td>
-                    <td className="py-2.5 text-zinc-500">—</td>
+                    <td className="py-2.5 text-zinc-500 dark:text-zinc-400">—</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 pr-4 font-medium text-[#3F3F46] dark:text-zinc-200">
                       Net Quantity
                     </td>
-                    <td className="py-2.5 pr-4 font-mono">
+                    <td className="py-2.5 pr-4 font-mono text-[#18181B] dark:text-zinc-200">
                       {productA.netQuantityValue
                         ? `${productA.netQuantityValue} ${productA.netQuantityUnit}`
                         : 'N/A'}
                     </td>
-                    <td className="py-2.5 pr-4 font-mono">
+                    <td className="py-2.5 pr-4 font-mono text-[#18181B] dark:text-zinc-200">
                       {productB.netQuantityValue
                         ? `${productB.netQuantityValue} ${productB.netQuantityUnit}`
                         : 'N/A'}
                     </td>
-                    <td className="py-2.5 text-zinc-500">—</td>
+                    <td className="py-2.5 text-zinc-500 dark:text-zinc-400">—</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 pr-4 font-medium text-[#3F3F46] dark:text-zinc-200">
                       Product Price
                     </td>
-                    <td className="py-2.5 pr-4 font-mono">
+                    <td className="py-2.5 pr-4 font-mono text-[#18181B] dark:text-zinc-200">
                       {productA.priceInr !== null ? `₹${productA.priceInr}` : 'N/A'}
                     </td>
-                    <td className="py-2.5 pr-4 font-mono">
+                    <td className="py-2.5 pr-4 font-mono text-[#18181B] dark:text-zinc-200">
                       {productB.priceInr !== null ? `₹${productB.priceInr}` : 'N/A'}
                     </td>
-                    <td className="py-2.5 font-mono">
+                    <td className="py-2.5 font-mono text-[#18181B] dark:text-zinc-200">
                       {productA.priceInr !== null && productB.priceInr !== null
                         ? `₹${Math.round((productB.priceInr - productA.priceInr) * 10) / 10}`
                         : 'N/A'}

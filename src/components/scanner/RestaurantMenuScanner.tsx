@@ -248,7 +248,16 @@ export function RestaurantMenuScanner({
   };
 
   const handleAnalyzeMenu = async () => {
-    if (pages.length === 0 && manualDishes.length === 0) {
+    const pendingManual = manualInput
+      .split(/[,\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const combinedManual = Array.from(new Set([...manualDishes, ...pendingManual])).slice(0, 20);
+    if (pendingManual.length > 0) {
+      setManualDishes(combinedManual);
+      setManualInput('');
+    }
+    if (pages.length === 0 && combinedManual.length === 0) {
       setError('Upload at least one menu photo/PDF or add dish names manually first.');
       return;
     }
@@ -257,7 +266,7 @@ export function RestaurantMenuScanner({
     try {
       const res = await scanRestaurantMenu({
         pages: pages.map((p) => ({ dataBase64: p.dataBase64, mimeType: p.mimeType })),
-        manualDishes,
+        manualDishes: combinedManual,
         userAllergies: profile.allergies,
       });
       const enriched = enrichMenuDishesWithReferenceData(res.dishes || [], foodPool);
@@ -384,7 +393,7 @@ export function RestaurantMenuScanner({
                   <button
                     type="button"
                     onClick={captureWebcamFrame}
-                    className="btn-primary flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
+                    className="btn-huly-primary flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
                   >
                     <Camera className="w-4 h-4" />
                     <span>Capture Page</span>
@@ -403,7 +412,7 @@ export function RestaurantMenuScanner({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="btn-primary py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
+                  className="btn-huly-primary py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Images / PDF</span>
@@ -564,9 +573,9 @@ export function RestaurantMenuScanner({
 
             <button
               type="button"
-              disabled={loading || (pages.length === 0 && manualDishes.length === 0)}
+              disabled={loading || (pages.length === 0 && manualDishes.length === 0 && manualInput.trim().length === 0)}
               onClick={handleAnalyzeMenu}
-              className="btn-primary w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
+              className="btn-huly-primary w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -1053,7 +1062,7 @@ export function RestaurantMenuScanner({
               <button
                 type="button"
                 onClick={handleConfirmLogDish}
-                className="btn-primary px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+                className="btn-huly-primary px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Add to Food Log</span>
