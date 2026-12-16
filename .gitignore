@@ -49,3 +49,12 @@ test-results/
 verify-*.png
 public/assets/aistudio/
 /favicon.ico
+
+# Non-Vercel / presentation / local docs & schemas
+*.pptx
+security_spec.md
+firebase-blueprint.json
+firestore.rules
+db/
+eslint.config.js
+metadata.json
